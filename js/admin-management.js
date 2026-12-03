@@ -204,6 +204,12 @@ function initAdminApplicantsTable() {
         document.getElementById("adm-app-email").textContent = app.candidateEmail || "Not provided";
         document.getElementById("adm-app-phone").textContent = app.phone || "Not provided";
         document.getElementById("adm-app-resume").textContent = app.resumeName || "Executive_Resume.pdf";
+        const idTypeEl = document.getElementById("adm-app-id-type");
+        const idNumEl = document.getElementById("adm-app-id-number");
+        const idFileEl = document.getElementById("adm-app-id-file");
+        if (idTypeEl) idTypeEl.textContent = app.idType || "Government ID";
+        if (idNumEl) idNumEl.textContent = app.idNumber || "Provided";
+        if (idFileEl) idFileEl.textContent = app.idFileName || "Verified_ID_Document.pdf";
         document.getElementById("adm-app-notes").textContent = app.notes || "Direct executive application submission.";
         document.getElementById("adm-app-status-select").value = app.status;
         document.getElementById("adm-app-interview-note").value = app.interviewDetails || "";

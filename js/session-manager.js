@@ -1,6 +1,7 @@
 /**
  * RemotelyAligned Session & Account Manager
- * Real credential authentication, user registration, password recovery persistence, and route guarding
+ * Strict 3-Portal Isolation: Candidate (client/), Recruiter (recruiter/), Administrator (admin/)
+ * Each portal maintains its own independent authentication session and access guards.
  */
 
 const DEFAULT_PORTAL_USERS = [
@@ -40,8 +41,32 @@ const DEFAULT_PORTAL_USERS = [
 ];
 
 const SessionManager = {
-  SESSION_KEY: "remotelyaligned_session_user",
   USERS_KEY: "remotelyaligned_users_v2",
+  SESSION_KEYS: {
+    candidate: "remotelyaligned_candidate_session",
+    employer: "remotelyaligned_recruiter_session",
+    recruiter: "remotelyaligned_recruiter_session",
+    admin: "remotelyaligned_admin_session"
+  },
+
+  getPortalContext() {
+    if (typeof window === "undefined") return "candidate";
+    const p = window.location.pathname.toLowerCase();
+    if (p.includes("/admin/")) return "admin";
+    if (p.includes("/recruiter/")) return "recruiter";
+    return "candidate";
+  },
+
+  getRoleForPortal(portal) {
+    if (portal === "admin") return "admin";
+    if (portal === "recruiter" || portal === "employer") return "employer";
+    return "candidate";
+  },
+
+  getSessionKey(portal = null) {
+    const ctx = portal || this.getPortalContext();
+    return this.SESSION_KEYS[ctx] || this.SESSION_KEYS.candidate;
+  },
 
   getUsers() {
     try {
@@ -60,10 +85,13 @@ const SessionManager = {
     return users;
   },
 
-  findUserByEmail(email) {
+  findUserByEmail(email, expectedRole = null) {
     if (!email) return null;
     const lower = email.trim().toLowerCase();
-    return this.getUsers().find(u => u.email.toLowerCase() === lower) || null;
+    const account = this.getUsers().find(u => u.email.toLowerCase() === lower) || null;
+    if (!account) return null;
+    if (expectedRole && account.role !== expectedRole) return null;
+    return account;
   },
 
   computeAvatar(name) {
@@ -72,19 +100,21 @@ const SessionManager = {
     return (name || "RA").substring(0, 2).toUpperCase();
   },
 
-  authenticate(email, password, selectedRole = "candidate") {
+  authenticate(email, password, portalRole = null) {
+    const expectedRole = portalRole ? this.getRoleForPortal(portalRole) : this.getRoleForPortal(this.getPortalContext());
     const cleanEmail = (email || "").trim().toLowerCase();
+
     if (!cleanEmail || !password) {
-      return { success: false, message: "Please enter both your corporate email and password." };
+      return { success: false, message: "Please enter both your email address and password." };
     }
 
     const users = this.getUsers();
-    const account = users.find(u => u.email.toLowerCase() === cleanEmail);
+    const account = users.find(u => u.email.toLowerCase() === cleanEmail && u.role === expectedRole);
 
     if (!account) {
       return {
         success: false,
-        message: "No account found with this email address. Please verify or create a new account."
+        message: "Invalid credentials or account not registered for this portal."
       };
     }
 
@@ -92,14 +122,6 @@ const SessionManager = {
       return {
         success: false,
         message: "Incorrect password. Please try again or use Forgot Password to reset your credentials."
-      };
-    }
-
-    if (selectedRole && account.role !== selectedRole) {
-      const roleLabels = { candidate: "Candidate", employer: "Recruiter", admin: "Administrator" };
-      return {
-        success: false,
-        message: `This account is registered as ${roleLabels[account.role] || account.role}. Switch to the ${roleLabels[account.role]} tab to sign in.`
       };
     }
 
@@ -116,7 +138,8 @@ const SessionManager = {
       loggedInAt: new Date().toISOString()
     };
 
-    localStorage.setItem(this.SESSION_KEY, JSON.stringify(sessionUser));
+    const sessionKey = this.getSessionKey(expectedRole);
+    localStorage.setItem(sessionKey, JSON.stringify(sessionUser));
     return { success: true, user: sessionUser };
   },
 
@@ -132,13 +155,13 @@ const SessionManager = {
       return { success: false, message: "Password must be at least 8 characters long." };
     }
 
+    // Strict portal isolation: Candidate registration only creates candidate; Recruiter registration only creates employer
+    const safeRole = role === "employer" || role === "recruiter" ? "employer" : "candidate";
     const users = this.getUsers();
+
     if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
       return { success: false, message: "An account with this email address already exists. Please sign in instead." };
     }
-
-    // Only candidate or employer can self-register
-    const safeRole = role === "employer" ? "employer" : "candidate";
 
     const newAccount = {
       id: "usr-" + Date.now(),
@@ -147,7 +170,7 @@ const SessionManager = {
       password: password,
       role: safeRole,
       company: safeRole === "employer" ? (company.trim() || "Verified Employer") : "",
-      title: title.trim() || (safeRole === "employer" ? "Talent Acquisition Lead" : "Executive Candidate"),
+      title: title.trim() || (safeRole === "employer" ? "Talent Acquisition Lead" : "Candidate Member"),
       avatar: this.computeAvatar(cleanName),
       createdAt: new Date().toISOString()
     };
@@ -155,7 +178,6 @@ const SessionManager = {
     users.push(newAccount);
     this.saveUsers(users);
 
-    // If employer registered a new company, register in CompanyStorage if available
     if (safeRole === "employer" && company.trim() && typeof CompanyStorage !== "undefined") {
       CompanyStorage.addCompany({ name: company.trim() });
     }
@@ -173,163 +195,190 @@ const SessionManager = {
       loggedInAt: new Date().toISOString()
     };
 
-    localStorage.setItem(this.SESSION_KEY, JSON.stringify(sessionUser));
+    localStorage.setItem(this.getSessionKey(safeRole), JSON.stringify(sessionUser));
     return { success: true, user: sessionUser };
   },
 
-  updatePassword(email, newPassword) {
+  updatePassword(email, newPassword, expectedRole = null) {
     const cleanEmail = (email || "").trim().toLowerCase();
     const users = this.getUsers();
-    const idx = users.findIndex(u => u.email.toLowerCase() === cleanEmail);
+    const idx = users.findIndex(u =>
+      u.email.toLowerCase() === cleanEmail && (!expectedRole || u.role === expectedRole)
+    );
     if (idx === -1) return false;
     users[idx].password = newPassword;
     this.saveUsers(users);
     return true;
   },
 
-  // Backward-compatible direct login helper if invoked externally
-  login(email, password, role = "candidate") {
-    const res = this.authenticate(email, password, role);
-    if (res.success) return res.user;
-    return null;
-  },
-
-  getCurrentUser() {
+  getCurrentUser(portal = null) {
     try {
-      const raw = localStorage.getItem(this.SESSION_KEY);
+      const ctx = portal || this.getPortalContext();
+      const expectedRole = this.getRoleForPortal(ctx);
+      const raw = localStorage.getItem(this.getSessionKey(ctx));
       if (!raw) return null;
       const user = JSON.parse(raw);
-      if (user && user.isLoggedIn) return user;
+      if (user && user.isLoggedIn && user.role === expectedRole) {
+        return user;
+      }
       return null;
     } catch (e) {
       return null;
     }
   },
 
-  isLoggedIn() {
-    const user = this.getCurrentUser();
+  isLoggedIn(portal = null) {
+    const user = this.getCurrentUser(portal);
     return !!(user && user.isLoggedIn);
   },
 
   isAdmin() {
-    const user = this.getCurrentUser();
-    return !!(user && user.isLoggedIn && user.role === "admin");
+    return this.isLoggedIn("admin");
+  },
+
+  isRecruiter() {
+    return this.isLoggedIn("recruiter");
   },
 
   logout(redirectTarget = null) {
-    localStorage.removeItem(this.SESSION_KEY);
-    const isInAdmin = window.location.pathname.includes("/admin/");
-    const defaultRedirect = isInAdmin ? "../client/login.html" : "login.html";
-    window.location.href = redirectTarget || defaultRedirect;
+    const ctx = this.getPortalContext();
+    localStorage.removeItem(this.getSessionKey(ctx));
+    // Also clean legacy shared session key if present
+    localStorage.removeItem("remotelyaligned_session_user");
+    localStorage.removeItem("jobword_session_user");
+
+    window.location.href = redirectTarget || "login.html";
   },
 
-  // Route guard for protected candidate / employer / admin pages
-  requireAuth(requiredRole = null) {
-    const user = this.getCurrentUser();
-    const isInAdmin = window.location.pathname.includes("/admin/");
-    const loginPath = isInAdmin ? "../client/login.html" : "login.html";
-
-    if (!user || !user.isLoggedIn) {
-      if (document.documentElement) {
-        document.documentElement.style.display = "none";
-      }
+  // Strict Route Guards (Never cross portals!)
+  requireCandidate() {
+    const user = this.getCurrentUser("candidate");
+    if (!user || !user.isLoggedIn || user.role !== "candidate") {
+      if (document.documentElement) document.documentElement.style.display = "none";
       const currentUrl = encodeURIComponent(window.location.href);
-      const roleParam = requiredRole ? `&role=${requiredRole}` : "";
-      window.location.replace(`${loginPath}?redirect=${currentUrl}${roleParam}&reason=auth_required`);
+      window.location.replace(`login.html?redirect=${currentUrl}&reason=auth_required`);
       return false;
     }
+    return true;
+  },
 
-    if (requiredRole === "admin" && user.role !== "admin") {
-      if (document.documentElement) {
-        document.documentElement.style.display = "none";
-      }
-      window.location.replace(`${loginPath}?role=admin&reason=admin_required`);
-      return false;
-    }
-
-    // Employers and Admins can both access employer post-job page
-    if (requiredRole === "employer" && user.role !== "employer" && user.role !== "admin") {
-      if (document.documentElement) {
-        document.documentElement.style.display = "none";
-      }
+  requireRecruiter() {
+    const user = this.getCurrentUser("recruiter");
+    if (!user || !user.isLoggedIn || user.role !== "employer") {
+      if (document.documentElement) document.documentElement.style.display = "none";
       const currentUrl = encodeURIComponent(window.location.href);
-      window.location.replace(`${loginPath}?redirect=${currentUrl}&role=employer&reason=employer_required`);
+      window.location.replace(`login.html?redirect=${currentUrl}&reason=recruiter_required`);
       return false;
     }
-
     return true;
   },
 
   requireAdmin() {
-    return this.requireAuth("admin");
+    const user = this.getCurrentUser("admin");
+    if (!user || !user.isLoggedIn || user.role !== "admin") {
+      if (document.documentElement) document.documentElement.style.display = "none";
+      const currentUrl = encodeURIComponent(window.location.href);
+      window.location.replace(`login.html?redirect=${currentUrl}&reason=admin_required`);
+      return false;
+    }
+    return true;
+  },
+
+  requireAuth(requiredRole = null) {
+    if (requiredRole === "admin") return this.requireAdmin();
+    if (requiredRole === "employer" || requiredRole === "recruiter") return this.requireRecruiter();
+    return this.requireCandidate();
   },
 
   syncNavbars() {
-    const user = this.getCurrentUser();
+    const ctx = this.getPortalContext();
+    const user = this.getCurrentUser(ctx);
     const navActions = document.querySelectorAll(".nav-actions");
     const topBarRights = document.querySelectorAll(".top-bar-right");
-    const isInAdmin = window.location.pathname.includes("/admin/");
 
-    navActions.forEach(container => {
-      if (!user || !user.isLoggedIn) {
-        container.innerHTML = `
-          <a href="${isInAdmin ? '../client/login.html' : 'login.html'}" class="btn btn-outline btn-sm">Sign In</a>
-          <a href="${isInAdmin ? '../client/register.html' : 'register.html'}" class="btn btn-primary btn-sm">Get Started</a>
-        `;
-      } else {
-        const targetDash = user.role === "admin"
-          ? (isInAdmin ? "dashboard.html" : "../admin/dashboard.html")
-          : (isInAdmin ? "../client/dashboard.html" : "dashboard.html");
+    // 1. Sync Candidate Portal Navigation (Zero links to Recruiter or Admin portals!)
+    if (ctx === "candidate") {
+      navActions.forEach(container => {
+        if (!user) {
+          container.innerHTML = `
+            <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+            <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="user-nav-profile" style="display: flex; align-items: center; gap: 0.75rem;">
+              <a href="dashboard.html" class="user-nav-badge" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--primary-900, #0f1c3f); font-weight: 600; font-size: 0.875rem;">
+                <div class="user-nav-avatar" style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #1e3a8a 0%, #12959f 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; box-shadow: 0 2px 6px rgba(18, 149, 159, 0.3);">
+                  ${user.avatar}
+                </div>
+                <span class="user-nav-name" style="max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${user.name}</span>
+              </a>
+              <button type="button" class="btn btn-outline btn-sm logout-btn" onclick="SessionManager.logout()" style="padding: 0.3rem 0.65rem; font-size: 0.775rem;">
+                Sign Out
+              </button>
+            </div>
+          `;
+        }
+      });
 
-        const postJobBtn = (user.role === "employer" || user.role === "admin")
-          ? `<a href="${isInAdmin ? 'post-job.html' : 'post-job.html'}" class="btn btn-primary btn-sm">+ Post a Job</a>`
-          : "";
+      topBarRights.forEach(bar => {
+        if (!user) {
+          bar.innerHTML = `
+            <a href="jobs.html">Browse Jobs</a>
+            <a href="dashboard.html">Candidate Dashboard</a>
+            <a href="login.html">Sign In</a>
+          `;
+        } else {
+          bar.innerHTML = `
+            <span>Signed in as <strong>${user.name}</strong></span>
+            <a href="dashboard.html">My Dashboard</a>
+            <a href="#" onclick="event.preventDefault(); SessionManager.logout();" style="color: #f87171;">Sign Out</a>
+          `;
+        }
+      });
 
-        container.innerHTML = `
-          <div class="user-nav-profile" style="display: flex; align-items: center; gap: 0.75rem;">
-            ${postJobBtn}
-            <a href="${targetDash}" class="user-nav-badge" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--primary-900, #0f1c3f); font-weight: 600; font-size: 0.875rem;">
-              <div class="user-nav-avatar" style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #1e3a8a 0%, #12959f 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; box-shadow: 0 2px 6px rgba(18, 149, 159, 0.3);">
-                ${user.avatar}
-              </div>
-              <span class="user-nav-name" style="max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${user.name}</span>
-            </a>
-            <button type="button" class="btn btn-outline btn-sm logout-btn" onclick="SessionManager.logout()" style="padding: 0.3rem 0.65rem; font-size: 0.775rem;">
-              Sign Out
-            </button>
-          </div>
-        `;
-      }
-    });
+      document.querySelectorAll(".nav-menu a").forEach(link => {
+        if (link.textContent.trim().toLowerCase() === "dashboard" && !user) {
+          link.href = "login.html?redirect=dashboard.html&reason=auth_required";
+        }
+      });
+    }
 
-    topBarRights.forEach(bar => {
-      if (!user || !user.isLoggedIn) {
+    // 2. Sync Recruiter Portal Navigation (Standalone Recruiter portal)
+    if (ctx === "recruiter") {
+      navActions.forEach(container => {
+        if (!user) {
+          container.innerHTML = `
+            <a href="login.html" class="btn btn-outline btn-sm">Recruiter Sign In</a>
+            <a href="register.html" class="btn btn-primary btn-sm">Register Firm</a>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="user-nav-profile" style="display: flex; align-items: center; gap: 0.75rem;">
+              <a href="post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+              <a href="dashboard.html" class="user-nav-badge" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: var(--primary-900, #0f1c3f); font-weight: 600; font-size: 0.875rem;">
+                <div class="user-nav-avatar" style="width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;">
+                  ${user.avatar}
+                </div>
+                <span class="user-nav-name">${user.name}</span>
+              </a>
+              <button type="button" class="btn btn-outline btn-sm" onclick="SessionManager.logout()" style="padding: 0.3rem 0.65rem; font-size: 0.775rem;">Sign Out</button>
+            </div>
+          `;
+        }
+      });
+    }
+
+    // 3. Sync Admin Portal Navigation (Standalone Admin portal)
+    if (ctx === "admin" && user) {
+      topBarRights.forEach(bar => {
         bar.innerHTML = `
-          <a href="${isInAdmin ? '../client/post-job.html' : 'post-job.html'}">For Employers</a>
-          <a href="${isInAdmin ? '../client/dashboard.html' : 'dashboard.html'}">Candidate Portal</a>
-          <a href="${isInAdmin ? '../client/login.html?role=admin' : 'login.html?role=admin'}" style="color: #60a5fa; font-weight: 700;">⚙ Admin Console</a>
-          <a href="${isInAdmin ? '../client/login.html' : 'login.html'}">Sign In</a>
-        `;
-      } else {
-        const isAdm = user.role === "admin";
-        const roleTag = user.role === "employer" ? "RECRUITER" : user.role.toUpperCase();
-        bar.innerHTML = `
-          <span>Signed in as <strong>${user.name}</strong> (${roleTag})</span>
-          ${isAdm
-            ? `<a href="${isInAdmin ? 'dashboard.html' : '../admin/dashboard.html'}" style="color: #60a5fa; font-weight: 700;">Admin Console</a>`
-            : `<a href="${isInAdmin ? '../client/dashboard.html' : 'dashboard.html'}">My Dashboard</a>`}
+          <span>Signed in as <strong>${user.name}</strong> (ADMIN)</span>
+          <a href="post-job.html">+ Add Requisition</a>
           <a href="#" onclick="event.preventDefault(); SessionManager.logout();" style="color: #f87171;">Sign Out</a>
         `;
-      }
-    });
-
-    const menuLinks = document.querySelectorAll(".nav-menu a");
-    menuLinks.forEach(link => {
-      const txt = link.textContent.trim().toLowerCase();
-      if (txt === "dashboard" && (!user || !user.isLoggedIn)) {
-        link.href = isInAdmin ? "../client/login.html?redirect=dashboard.html" : "login.html?redirect=dashboard.html";
-      }
-    });
+      });
+    }
   }
 };
 

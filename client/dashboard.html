@@ -9,7 +9,7 @@
   <link href="../styles/contants.css" rel="stylesheet" type="text/css">
   <link href="../styles/main.css" rel="stylesheet" type="text/css">
   <script src="../js/session-manager.js"></script>
-  <script>SessionManager.requireAuth();</script>
+  <script>SessionManager.requireCandidate();</script>
   <script src="../js/modal-handler.js"></script>
   <script src="../js/jobs-data.js"></script>
   <script src="../js/main.js"></script>
@@ -25,9 +25,8 @@
         <span>✉️ careers.remotelyaligned@gmail.com</span>
       </div>
       <div class="top-bar-right">
-        <a href="post-job.html">For Employers</a>
+        <a href="jobs.html">Browse Jobs</a>
         <a href="dashboard.html" class="active">Candidate Portal</a>
-        <a href="../admin/dashboard.html" style="color: #60a5fa; font-weight: 700;">⚙ Admin Console</a>
         <a href="login.html">Sign In</a>
       </div>
     </div>
@@ -48,12 +47,11 @@
           <li><a href="companies.html" class="nav-link">Companies</a></li>
           <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
           <li><a href="contact.html" class="nav-link">Contact</a></li>
-          <li><a href="../admin/dashboard.html" class="nav-link" style="color: var(--accent-blue);">Admin</a></li>
         </ul>
 
         <div class="nav-actions">
           <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
-          <a href="post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
         </div>
 
         <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
@@ -315,6 +313,7 @@
       <div style="background: var(--bg-page); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.875rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.65rem;">
         <div><strong>Submitted On:</strong> <span id="app-modal-date">-</span></div>
         <div><strong>Attached Resume:</strong> <span id="app-modal-resume">-</span></div>
+        <div><strong>Submitted ID Verification:</strong> <span id="app-modal-id">-</span></div>
         <div><strong>Applicant Notes:</strong><br><span id="app-modal-notes" style="color: var(--text-muted);">-</span></div>
         <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.65rem;">
           <strong>Committee / Interview Update:</strong><br>

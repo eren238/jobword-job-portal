@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Console | RemotelyAligned</title>
+  <link href="../all-images/icon-images/icon.png" rel="shortcut icon" type="image/png">
+  <link href="../styles/icons-1.11.3/font/bootstrap-icons.css" rel="stylesheet" type="text/css">
+  <link href="../styles/contants.css" rel="stylesheet" type="text/css">
+  <link href="../styles/main.css" rel="stylesheet" type="text/css">
+  <script src="../js/session-manager.js"></script>
+  <script>SessionManager.requireRecruiter();</script>
+  <script src="../js/modal-handler.js"></script>
+  <script src="../js/jobs-data.js"></script>
+  <script src="../js/main.js"></script>
+</head>
+<body>
+
+  <!-- Top Announcement Bar (Recruiter Mode) -->
+  <aside class="top-bar" aria-label="Recruiter Navigation Topbar">
+    <div class="container top-bar-inner">
+      <div class="top-bar-left">
+        <span>💼 <strong>EMPLOYER &amp; RECRUITER PORTAL</strong> • Talent Acquisition Console</span>
+      </div>
+      <div class="top-bar-right">
+        <a href="dashboard.html">Recruiter Dashboard</a>
+        <a href="post-job.html">+ Post a Job</a>
+        <a href="#" onclick="event.preventDefault(); SessionManager.logout();" style="color: #f87171;">Sign Out</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Recruiter Header -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar" aria-label="Recruiter Navigation">
+        <a href="dashboard.html" class="brand-logo" aria-label="RemotelyAligned Recruiter Portal">
+          <img src="../all-images/icon-images/icon.png" alt="RemotelyAligned Logo" class="brand-icon-img">
+          <span>RemotelyAligned <span class="badge badge-fulltime" style="font-size: 0.65rem; margin-left: 0.35rem;">EMPLOYER</span></span>
+        </a>
+
+        <ul class="nav-menu">
+          <li><a href="dashboard.html" class="nav-link active">Recruiter Dashboard</a></li>
+          <li><a href="post-job.html" class="nav-link">Post a Job</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+        </div>
+
+        <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner -->
+  <section class="inner-banner">
+    <div class="container">
+      <div class="breadcrumb-nav">
+        <a href="dashboard.html">Recruiter Portal</a>
+        <span>/</span>
+        <span>Talent Acquisition Console</span>
+      </div>
+      <h1 class="inner-banner-title" id="rec-banner-title">Employer Recruiting Console</h1>
+      <p class="inner-banner-subtitle">
+        Publish corporate positions, verify candidate ID credentials, and manage hiring stages.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Grid -->
+  <main class="container">
+    <div class="dashboard-grid">
+      <aside class="dashboard-sidebar">
+        <div class="dashboard-user-card">
+          <div class="dashboard-avatar" id="rec-avatar">CB</div>
+          <h3 class="dashboard-user-name" id="rec-name">Recruiter</h3>
+          <p class="dashboard-user-role" id="rec-company-label">Verified Hiring Partner</p>
+          <span class="badge badge-remote" style="margin-top: 0.5rem;">Authorized Employer</span>
+        </div>
+
+        <div class="dashboard-menu-list">
+          <a href="#overview" class="dash-menu-link active" data-tab="rec-tab-overview">
+            <span>📊</span> Hiring Overview
+          </a>
+          <a href="#applicants" class="dash-menu-link" data-tab="rec-tab-applicants">
+            <span>👥</span> Candidate Pipeline
+          </a>
+          <a href="#jobs" class="dash-menu-link" data-tab="rec-tab-jobs">
+            <span>💼</span> Posted Requisitions
+          </a>
+          <a href="post-job.html" class="dash-menu-link">
+            <span>➕</span> Publish New Role
+          </a>
+        </div>
+      </aside>
+
+      <section class="dashboard-content">
+        <!-- Tab 1: Overview -->
+        <div id="rec-tab-overview" class="dashboard-tab-content">
+          <div class="dash-stat-row">
+            <div class="dash-stat-card">
+              <div class="dash-stat-icon">💼</div>
+              <div class="dash-stat-info">
+                <div class="num" id="rec-stat-jobs">0</div>
+                <div class="lbl">Active Requisitions</div>
+              </div>
+            </div>
+            <div class="dash-stat-card">
+              <div class="dash-stat-icon">👥</div>
+              <div class="dash-stat-info">
+                <div class="num" id="rec-stat-applicants">0</div>
+                <div class="lbl">Total Applicants</div>
+              </div>
+            </div>
+            <div class="dash-stat-card">
+              <div class="dash-stat-icon">📅</div>
+              <div class="dash-stat-info">
+                <div class="num" id="rec-stat-interviews">0</div>
+                <div class="lbl">Interviews Active</div>
+              </div>
+            </div>
+            <div class="dash-stat-card">
+              <div class="dash-stat-icon">🏆</div>
+              <div class="dash-stat-info">
+                <div class="num" id="rec-stat-offers">0</div>
+                <div class="lbl">Offers Extended</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-table-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+              <h3 style="font-size: 1.15rem; margin: 0;">Incoming Candidate Submissions</h3>
+              <a href="post-job.html" class="btn btn-primary btn-sm">+ Publish New Requisition</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Role Applied</th>
+                    <th>ID Verified Document</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-overview-applicants-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Candidate Pipeline -->
+        <div id="rec-tab-applicants" class="dashboard-tab-content" style="display: none;">
+          <div class="dash-table-card">
+            <h3 style="font-size: 1.25rem; margin-bottom: 1.25rem;">Full Organization Applicant Pipeline</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Candidate</th>
+                    <th>Target Role</th>
+                    <th>ID Document &amp; CV</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-all-applicants-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Posted Requisitions -->
+        <div id="rec-tab-jobs" class="dashboard-tab-content" style="display: none;">
+          <div class="dash-table-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+              <h3 style="font-size: 1.25rem; margin: 0;">Organization Job Requisitions</h3>
+              <a href="post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Position Title</th>
+                    <th>Location</th>
+                    <th>Compensation</th>
+                    <th>Status</th>
+                    <th>Controls</th>
+                  </tr>
+                </thead>
+                <tbody id="rec-jobs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Recruiter Applicant Dossier Modal -->
+  <div class="modal-overlay" id="rec-applicant-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('rec-applicant-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-remote" id="rec-app-status-badge" style="margin-bottom: 0.5rem;">Status</span>
+        <h2 class="modal-title" id="rec-app-name">Candidate Name</h2>
+        <p id="rec-app-role" style="color: var(--primary); font-weight: 600; font-size: 0.95rem;"></p>
+      </div>
+      <div style="background: var(--bg-page); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.875rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><strong>Email:</strong> <span id="rec-app-email">-</span></div>
+        <div><strong>Telephone:</strong> <span id="rec-app-phone">-</span></div>
+        <div><strong>Resume / CV:</strong> <span id="rec-app-resume">-</span></div>
+        <div style="padding-top: 0.4rem; border-top: 1px dashed var(--border-strong);">
+          <strong>Government ID Verification:</strong>
+          <span id="rec-app-id-type" style="color: var(--primary); font-weight: 700;">-</span>
+          (<span id="rec-app-id-number">-</span>)<br>
+          <span>Uploaded File: <strong id="rec-app-id-file">-</strong></span>
+        </div>
+        <div><strong>Cover Note:</strong><br><span id="rec-app-notes" style="color: var(--text-muted);">-</span></div>
+      </div>
+      <form id="rec-app-status-form">
+        <input type="hidden" id="rec-app-id">
+        <div class="form-group">
+          <label for="rec-app-status-select">Update Hiring Stage</label>
+          <select id="rec-app-status-select" class="form-control">
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Interview Scheduled">Interview Scheduled</option>
+            <option value="Offered">Offered</option>
+            <option value="Declined">Declined</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="rec-app-note-input">Interview / Committee Note</label>
+          <textarea id="rec-app-note-input" class="form-control" rows="2"></textarea>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="ModalHandler.close('rec-app-status-modal'); ModalHandler.close('rec-applicant-modal');">Close</button>
+          <button type="submit" class="btn btn-primary">Save Decision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer" style="padding-top: 2rem;">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0; border: none;">
+        <div>© 2026 RemotelyAligned Inc. Employer &amp; Talent Acquisition Portal.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (typeof SessionManager === "undefined" || typeof JobStorage === "undefined") return;
+      const user = SessionManager.getCurrentUser("recruiter");
+      if (!user) return;
+
+      document.getElementById("rec-name").textContent = user.name;
+      document.getElementById("rec-avatar").textContent = user.avatar;
+      document.getElementById("rec-company-label").textContent = (user.company || "Enterprise Partner") + " • Recruiter";
+      document.getElementById("rec-banner-title").textContent = (user.company || "Employer") + " Recruiting Console";
+
+      function renderRecruiterConsole() {
+        const orgQuery = (user.company || "").toLowerCase();
+        const allJobs = JobStorage.getAllJobs();
+        const orgJobs = orgQuery
+          ? allJobs.filter(j => j.company.toLowerCase().includes(orgQuery) || (j.postedByEmail || "").toLowerCase() === user.email.toLowerCase())
+          : allJobs;
+        const allApps = JobStorage.getApplications();
+        const orgApps = orgQuery
+          ? allApps.filter(a => a.company.toLowerCase().includes(orgQuery) || orgJobs.some(j => j.id === a.jobId))
+          : allApps;
+
+        document.getElementById("rec-stat-jobs").textContent = orgJobs.length;
+        document.getElementById("rec-stat-applicants").textContent = orgApps.length;
+        document.getElementById("rec-stat-interviews").textContent = orgApps.filter(a => a.status === "Interview Scheduled").length;
+        document.getElementById("rec-stat-offers").textContent = orgApps.filter(a => a.status === "Offered").length;
+
+        const renderAppRows = (list) => {
+          if (list.length === 0) {
+            return `<tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">No candidate submissions received for your open roles yet.</td></tr>`;
+          }
+          return list.map(a => `
+            <tr>
+              <td><strong>${a.candidateName}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${a.candidateEmail || ''}</div></td>
+              <td>${a.jobTitle}</td>
+              <td><span style="font-size:0.8rem;font-weight:600;color:var(--primary);">${a.idType || 'ID Verified'}</span><div style="font-size:0.75rem;color:var(--text-muted);">${a.idFileName || a.resumeName}</div></td>
+              <td><span class="badge ${a.statusClass}">${a.status}</span></td>
+              <td>
+                <button type="button" class="btn btn-outline btn-sm rec-inspect-btn" data-app-id="${a.id}">Review Dossier</button>
+              </td>
+            </tr>
+          `).join("");
+        };
+
+        document.getElementById("rec-overview-applicants-body").innerHTML = renderAppRows(orgApps.slice(0, 6));
+        document.getElementById("rec-all-applicants-body").innerHTML = renderAppRows(orgApps);
+
+        document.getElementById("rec-jobs-tbody").innerHTML = orgJobs.length === 0
+          ? `<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted);">No open requisitions yet. <a href="post-job.html" style="color:var(--accent-blue);font-weight:600;">Post your first job →</a></td></tr>`
+          : orgJobs.map(j => `
+            <tr>
+              <td><strong>${j.title}</strong><div style="font-size:0.75rem;color:var(--text-muted);">${j.categoryName}</div></td>
+              <td>${j.location}</td>
+              <td>${j.salaryDisplay}</td>
+              <td><span class="badge ${j.status === 'Closed' ? 'badge-urgent' : 'badge-remote'}">${j.status || 'Active'}</span></td>
+              <td>
+                <button type="button" class="btn btn-outline btn-sm rec-toggle-job-btn" data-job-id="${j.id}" data-status="${j.status || 'Active'}">${j.status === 'Closed' ? 'Reopen' : 'Close Role'}</button>
+              </td>
+            </tr>
+          `).join("");
+
+        document.querySelectorAll(".rec-inspect-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const app = JobStorage.getApplications().find(x => x.id === btn.dataset.appId);
+            if (!app) return;
+            document.getElementById("rec-app-id").value = app.id;
+            document.getElementById("rec-app-name").textContent = app.candidateName;
+            document.getElementById("rec-app-role").textContent = `${app.jobTitle} • ${app.company}`;
+            const badge = document.getElementById("rec-app-status-badge");
+            badge.textContent = app.status;
+            badge.className = `badge ${app.statusClass}`;
+            document.getElementById("rec-app-email").textContent = app.candidateEmail || "Not provided";
+            document.getElementById("rec-app-phone").textContent = app.phone || "Not provided";
+            document.getElementById("rec-app-resume").textContent = app.resumeName || "Resume.pdf";
+            document.getElementById("rec-app-id-type").textContent = app.idType || "National ID Card";
+            document.getElementById("rec-app-id-number").textContent = app.idNumber || "Verified";
+            document.getElementById("rec-app-id-file").textContent = app.idFileName || "Verified_ID.pdf";
+            document.getElementById("rec-app-notes").textContent = app.notes || "Direct application";
+            document.getElementById("rec-app-status-select").value = app.status;
+            document.getElementById("rec-app-note-input").value = app.interviewDetails || "";
+            ModalHandler.open("rec-applicant-modal");
+          });
+        });
+
+        document.querySelectorAll(".rec-toggle-job-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const nextStatus = btn.dataset.status === "Closed" ? "Active" : "Closed";
+            JobStorage.updateJob(btn.dataset.jobId, { status: nextStatus });
+            showToast(`Requisition marked as ${nextStatus}.`);
+            renderRecruiterConsole();
+          });
+        });
+      }
+
+      const statusForm = document.getElementById("rec-app-status-form");
+      if (statusForm) {
+        statusForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const appId = document.getElementById("rec-app-id").value;
+          const st = document.getElementById("rec-app-status-select").value;
+          const nt = document.getElementById("rec-app-note-input").value;
+          JobStorage.updateApplicationStatus(appId, st, nt);
+          ModalHandler.close("rec-applicant-modal");
+          showToast(`Candidate moved to "${st}".`);
+          renderRecruiterConsole();
+        });
+      }
+
+      document.querySelectorAll(".dash-menu-link[data-tab]").forEach(tab => {
+        tab.addEventListener("click", (e) => {
+          e.preventDefault();
+          document.querySelectorAll(".dash-menu-link[data-tab]").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          document.querySelectorAll(".dashboard-tab-content").forEach(c => c.style.display = "none");
+          const tgt = document.getElementById(tab.dataset.tab);
+          if (tgt) tgt.style.display = "block";
+        });
+      });
+
+      renderRecruiterConsole();
+    });
+  </script>
+</body>
+</html>

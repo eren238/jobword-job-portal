@@ -1,14 +1,21 @@
 /**
  * RemotelyAligned Auth & Password Reset Controller
- * Connected directly to SessionManager user registry + animated Alert Modal + OTP validation
+ * Strictly isolated per portal: Candidate (client/), Recruiter (recruiter/), Administrator (admin/)
  */
 
 function getIconPath(name) {
-  const path = window.location.pathname;
-  if (path.includes('/admin/') || path.includes('/client/')) {
+  const path = window.location.pathname.toLowerCase();
+  if (path.includes('/admin/') || path.includes('/client/') || path.includes('/recruiter/')) {
     return '../all-images/icon-images/' + name;
   }
   return 'all-images/icon-images/' + name;
+}
+
+function getResetSessionKey() {
+  if (typeof SessionManager !== "undefined") {
+    return "ra_reset_otp_" + SessionManager.getPortalContext();
+  }
+  return "ra_reset_otp_candidate";
 }
 
 function closeModal() {
@@ -71,12 +78,14 @@ function forgotPasswordHandle() {
     return;
   }
 
-  // Verify account exists in SessionManager registry
+  const portal = typeof SessionManager !== "undefined" ? SessionManager.getPortalContext() : "candidate";
+  const expectedRole = typeof SessionManager !== "undefined" ? SessionManager.getRoleForPortal(portal) : "candidate";
+
   let foundAccount = null;
   if (typeof SessionManager !== "undefined") {
-    foundAccount = SessionManager.findUserByEmail(emailAddress);
+    foundAccount = SessionManager.findUserByEmail(emailAddress, expectedRole);
     if (!foundAccount) {
-      alertModal(false, `EMAIL NOT FOUND! No RemotelyAligned account is registered with "${emailAddress}".`);
+      alertModal(false, `ACCOUNT NOT FOUND! No account in this portal is registered with "${emailAddress}".`);
       return;
     }
   }
@@ -89,33 +98,30 @@ function forgotPasswordHandle() {
     forgotBtn.disabled = true;
   }
 
-  // Generate 6-digit Reset OTP valid for 10 minutes
   const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
-  const activeRoleBtn = document.querySelector(".auth-role-btn.active");
-  const role = foundAccount ? foundAccount.role : (activeRoleBtn ? activeRoleBtn.dataset.role : "candidate");
   const userName = foundAccount ? foundAccount.name : "Member";
 
   const sessionPayload = {
     emailAddress: foundAccount ? foundAccount.email : emailAddress,
     resetOtp: otpCode,
     userName: userName,
-    role: role,
+    role: expectedRole,
+    portal: portal,
     timestamp: Date.now(),
     expiresAt: Date.now() + 10 * 60 * 1000
   };
 
-  sessionStorage.setItem("userForgotPasswordSession", JSON.stringify(sessionPayload));
+  sessionStorage.setItem(getResetSessionKey(), JSON.stringify(sessionPayload));
 
   setTimeout(() => {
     if (forgotBtn) {
       forgotBtn.innerHTML = originalBtnText;
       forgotBtn.disabled = false;
     }
-    const redirectUrl = "reset-password.html";
     alertModal(
       true,
       `👋 Hi ${userName}, a 6-digit verification OTP (${otpCode}) has been dispatched to ${sessionPayload.emailAddress}.`,
-      redirectUrl
+      "reset-password.html"
     );
   }, 450);
 }
@@ -132,9 +138,10 @@ function resetPasswordHandle() {
 
   let emailAddress = emailInput ? emailInput.value.trim() : "";
   let storedSession = null;
+  const sessionKey = getResetSessionKey();
 
   try {
-    const raw = sessionStorage.getItem("userForgotPasswordSession");
+    const raw = sessionStorage.getItem(sessionKey);
     if (raw) storedSession = JSON.parse(raw);
   } catch (e) {}
 
@@ -148,7 +155,7 @@ function resetPasswordHandle() {
   }
 
   if (!storedSession || (storedSession.emailAddress || "").toLowerCase() !== emailAddress.toLowerCase()) {
-    alertModal(false, "NO ACTIVE RESET REQUEST! Please request a new OTP from the Forgot Password page first.");
+    alertModal(false, "NO ACTIVE RESET REQUEST! Please request a new OTP from Forgot Password first.");
     return;
   }
 
@@ -195,10 +202,12 @@ function resetPasswordHandle() {
     resetBtn.disabled = true;
   }
 
-  // Persist new password to real user store
+  const portal = typeof SessionManager !== "undefined" ? SessionManager.getPortalContext() : "candidate";
+  const expectedRole = typeof SessionManager !== "undefined" ? SessionManager.getRoleForPortal(portal) : "candidate";
+
   let updated = true;
   if (typeof SessionManager !== "undefined") {
-    updated = SessionManager.updatePassword(emailAddress, newPassword);
+    updated = SessionManager.updatePassword(emailAddress, newPassword, expectedRole);
   }
 
   setTimeout(() => {
@@ -208,28 +217,24 @@ function resetPasswordHandle() {
     }
 
     if (!updated) {
-      alertModal(false, "ACCOUNT UPDATE FAILED! No matching user account found for this email.");
+      alertModal(false, "ACCOUNT UPDATE FAILED! No matching account found for this portal.");
       return;
     }
 
-    sessionStorage.removeItem("userForgotPasswordSession");
-
-    const isInAdmin = window.location.pathname.includes('/admin/');
-    const roleParam = storedSession && storedSession.role ? `?role=${storedSession.role}&reset=success` : "?reset=success";
-    const redirectUrl = isInAdmin ? `../client/login.html${roleParam}` : `login.html${roleParam}`;
-
-    alertModal(true, "PASSWORD RESET SUCCESSFUL! You may now sign in with your new credentials.", redirectUrl);
+    sessionStorage.removeItem(sessionKey);
+    alertModal(true, "PASSWORD RESET SUCCESSFUL! You may now sign in with your new credentials.", "login.html?reset=success");
   }, 450);
 }
 
 document.addEventListener("DOMContentLoaded", function () {
   // Password visibility toggles
-  const toggleButtons = document.querySelectorAll(".password-toggle-trigger");
-  toggleButtons.forEach(btn => {
+  document.querySelectorAll(".password-toggle-trigger").forEach(btn => {
+    if (btn.dataset.boundToggle) return;
+    btn.dataset.boundToggle = "1";
     btn.addEventListener("click", function (e) {
       e.preventDefault();
-      const parent = btn.parentElement;
-      const input = parent ? parent.querySelector("input") : null;
+      const wrapper = btn.parentElement;
+      const input = wrapper ? wrapper.querySelector("input") : null;
       const icon = btn.querySelector("i");
       if (input) {
         const isPassword = input.getAttribute("type") === "password";
@@ -242,15 +247,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
-  // Pre-fill active reset session details on reset-password page
+  // Pre-fill active reset session details
   try {
-    const raw = sessionStorage.getItem("userForgotPasswordSession");
+    const raw = sessionStorage.getItem(getResetSessionKey());
     if (raw) {
       const parsed = JSON.parse(raw);
       const email = parsed.emailAddress || "";
       const name = parsed.userName || "Member";
       const otp = parsed.resetOtp || "";
-      const role = parsed.role || "candidate";
 
       const userNameEl = document.getElementById("userName");
       if (userNameEl) userNameEl.textContent = name;
@@ -265,44 +269,11 @@ document.addEventListener("DOMContentLoaded", function () {
       if (otpInput && otp) {
         otpInput.placeholder = `Enter 6-digit code (${otp})`;
       }
-
-      const roleBtn = document.querySelector(`.auth-role-btn[data-role="${role}"]`);
-      if (roleBtn) {
-        document.querySelectorAll(".auth-role-btn").forEach(b => b.classList.remove("active"));
-        roleBtn.classList.add("active");
-      }
     }
   } catch (e) {}
 
-  // Role Tab Switching on Forgot Password
-  const roleButtons = document.querySelectorAll(".auth-role-btn");
-  const formTitle = document.getElementById("auth-form-title");
-
-  const defaultRoleTitles = {
-    candidate: "Candidate Account Recovery",
-    employer: "Recruiter Account Recovery",
-    admin: "Executive Administrator Recovery"
-  };
-
-  roleButtons.forEach(btn => {
-    btn.addEventListener("click", function () {
-      roleButtons.forEach(b => b.classList.remove("active"));
-      this.classList.add("active");
-
-      const role = this.dataset.role;
-      if (formTitle && defaultRoleTitles[role] && window.location.pathname.includes("forgot-password")) {
-        formTitle.textContent = defaultRoleTitles[role];
-      }
-    });
-  });
-
   const urlParams = new URLSearchParams(window.location.search);
-  const requestedRole = urlParams.get("role");
   const prefillEmail = urlParams.get("email");
-  if (requestedRole) {
-    const targetBtn = document.querySelector(`.auth-role-btn[data-role="${requestedRole}"]`);
-    if (targetBtn) targetBtn.click();
-  }
   if (prefillEmail) {
     const emailInput = document.getElementById("emailAddress");
     if (emailInput && !emailInput.value) emailInput.value = prefillEmail;

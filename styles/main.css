@@ -950,7 +950,52 @@ button, input, select, textarea {
 .stats-strip {
   background-color: #ffffff;
   border-bottom: 1px solid var(--border-subtle);
-  padding: 2.5rem 0;
+  padding: 2.25rem 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.stats-marquee-wrapper {
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+}
+
+.stats-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: moveStatsMarquee 28s linear infinite !important;
+  animation-play-state: running !important;
+  will-change: transform;
+}
+
+.stats-marquee-track .stat-item {
+  min-width: 260px;
+  padding: 0 2.5rem;
+  text-align: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.stats-marquee-track .stat-item::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 15%;
+  height: 70%;
+  width: 1px;
+  background-color: var(--border-subtle);
+}
+
+@keyframes moveStatsMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .stats-grid {

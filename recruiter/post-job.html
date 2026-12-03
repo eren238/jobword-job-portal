@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post a Requisition | RemotelyAligned Recruiter Portal</title>
+  <link href="../all-images/icon-images/icon.png" rel="shortcut icon" type="image/png">
+  <link href="../styles/icons-1.11.3/font/bootstrap-icons.css" rel="stylesheet" type="text/css">
+  <link href="../styles/contants.css" rel="stylesheet" type="text/css">
+  <link href="../styles/main.css" rel="stylesheet" type="text/css">
+  <script src="../js/session-manager.js"></script>
+  <script>SessionManager.requireRecruiter();</script>
+  <script src="../js/modal-handler.js"></script>
+  <script src="../js/jobs-data.js"></script>
+  <script src="../js/main.js"></script>
+</head>
+<body>
+
+  <aside class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="top-bar-left">
+        <span>💼 <strong>EMPLOYER &amp; RECRUITER PORTAL</strong> • Requisition Publisher</span>
+      </div>
+      <div class="top-bar-right">
+        <a href="dashboard.html">Recruiter Dashboard</a>
+        <a href="#" onclick="event.preventDefault(); SessionManager.logout();" style="color: #f87171;">Sign Out</a>
+      </div>
+    </div>
+  </aside>
+
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar">
+        <a href="dashboard.html" class="brand-logo">
+          <img src="../all-images/icon-images/icon.png" alt="RemotelyAligned Logo" class="brand-icon-img">
+          <span>RemotelyAligned <span class="badge badge-fulltime" style="font-size: 0.65rem; margin-left: 0.35rem;">EMPLOYER</span></span>
+        </a>
+        <ul class="nav-menu">
+          <li><a href="dashboard.html" class="nav-link">Recruiter Dashboard</a></li>
+          <li><a href="post-job.html" class="nav-link active">Post a Job</a></li>
+        </ul>
+        <div class="nav-actions"></div>
+        <button class="mobile-nav-toggle">☰</button>
+      </nav>
+    </div>
+  </header>
+
+  <section class="inner-banner">
+    <div class="container">
+      <div class="breadcrumb-nav">
+        <a href="dashboard.html">Recruiter Portal</a>
+        <span>/</span>
+        <span>Post an Opportunity</span>
+      </div>
+      <h1 class="inner-banner-title">Publish a Job Requisition</h1>
+      <p class="inner-banner-subtitle">Distribute your opening directly to qualified candidates on the RemotelyAligned job network.</p>
+    </div>
+  </section>
+
+  <main class="container" style="padding-top: 3.5rem;">
+    <div class="container-narrow">
+      <div class="post-job-form-card">
+        <form id="post-job-form">
+          <h2 class="form-section-title">1. Position Specifics</h2>
+
+          <div class="form-group">
+            <label for="job-post-title">Position Title *</label>
+            <input type="text" id="job-post-title" class="form-control" placeholder="e.g. Principal Cloud Systems Architect" required>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="job-category">Primary Discipline *</label>
+              <select id="job-category" class="form-control" required>
+                <option value="">Select Category</option>
+                <option value="engineering">Software &amp; Cloud Engineering</option>
+                <option value="data-ai">AI, ML &amp; Data Science</option>
+                <option value="security">Cybersecurity &amp; Governance</option>
+                <option value="finance">Quantitative Finance &amp; Banking</option>
+                <option value="executive">Executive &amp; Corporate Strategy</option>
+                <option value="product">Product &amp; Enterprise Design</option>
+                <option value="legal">Legal &amp; Compliance</option>
+                <option value="operations">Operations &amp; Logistics</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="job-type">Employment Arrangement *</label>
+              <select id="job-type" class="form-control" required>
+                <option value="Full Time">Full-Time Direct Hire</option>
+                <option value="Remote">100% Fully Remote</option>
+                <option value="Contract">Executive Retainer / Contract</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="job-location">Primary Location / Region *</label>
+              <input type="text" id="job-location" class="form-control" placeholder="e.g. New York, NY or Global Remote" required>
+            </div>
+
+            <div class="form-group">
+              <label for="job-exp">Seniority Level *</label>
+              <select id="job-exp" class="form-control" required>
+                <option value="5+ Years">Senior (5-7 Years)</option>
+                <option value="7+ Years">Lead / Principal (7-10 Years)</option>
+                <option value="10+ Years">Director / VP (10+ Years)</option>
+                <option value="12+ Years">C-Suite / Executive Board</option>
+              </select>
+            </div>
+          </div>
+
+          <h2 class="form-section-title" style="margin-top: 2.5rem;">2. Compensation &amp; Package</h2>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="salary-min">Minimum Annual Compensation (USD) *</label>
+              <input type="number" id="salary-min" class="form-control" placeholder="140000" required>
+            </div>
+
+            <div class="form-group">
+              <label for="salary-max">Maximum Annual Compensation (USD) *</label>
+              <input type="number" id="salary-max" class="form-control" placeholder="185000" required>
+            </div>
+          </div>
+
+          <h2 class="form-section-title" style="margin-top: 2.5rem;">3. Enterprise Profile</h2>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="company-name">Hiring Organization Name *</label>
+              <input type="text" id="company-name" class="form-control" placeholder="e.g. Apex Global Technologies" required>
+            </div>
+
+            <div class="form-group">
+              <label for="company-website">Corporate URL</label>
+              <input type="url" id="company-website" class="form-control" placeholder="https://company.com">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="recruiter-email">Recruiter Contact Email *</label>
+            <input type="email" id="recruiter-email" class="form-control" placeholder="recruiting@company.com" required>
+          </div>
+
+          <h2 class="form-section-title" style="margin-top: 2.5rem;">4. Role Specification &amp; Deliverables</h2>
+
+          <div class="form-group">
+            <label for="job-desc">Role Summary *</label>
+            <textarea id="job-desc" class="form-control" rows="5" placeholder="Detail the strategic purpose of this position..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="job-reqs">Core Requirements &amp; Competencies *</label>
+            <textarea id="job-reqs" class="form-control" rows="5" placeholder="List certifications, technical stacks, or leadership qualifications..." required></textarea>
+          </div>
+
+          <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle);">
+            <button type="button" class="btn btn-outline" onclick="window.location.href='dashboard.html';">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-lg">Publish Opportunity →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <div>© 2026 RemotelyAligned Inc. Employer &amp; Talent Acquisition Portal.</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -24,9 +24,8 @@
         <span>✉️ careers.remotelyaligned@gmail.com</span>
       </div>
       <div class="top-bar-right">
-        <a href="post-job.html">For Employers</a>
+        <a href="jobs.html">Browse Jobs</a>
         <a href="dashboard.html">Candidate Portal</a>
-        <a href="../admin/dashboard.html" style="color: #60a5fa; font-weight: 700;">⚙ Admin Console</a>
         <a href="login.html">Sign In</a>
       </div>
     </div>
@@ -47,12 +46,11 @@
           <li><a href="companies.html" class="nav-link">Companies</a></li>
           <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
           <li><a href="contact.html" class="nav-link">Contact</a></li>
-          <li><a href="../admin/dashboard.html" class="nav-link" style="color: var(--accent-blue);">Admin</a></li>
         </ul>
 
         <div class="nav-actions">
           <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
-          <a href="post-job.html" class="btn btn-primary btn-sm">+ Post a Job</a>
+          <a href="register.html" class="btn btn-primary btn-sm">Get Started</a>
         </div>
 
         <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
@@ -250,6 +248,36 @@
         <div class="form-group">
           <label for="applicant-resume">Attach Executive CV / Resume (PDF / DOCX) *</label>
           <input type="file" id="applicant-resume" class="form-control" accept=".pdf,.doc,.docx" required>
+        </div>
+
+        <!-- Mandatory Identity Verification Selection & Document Upload -->
+        <div style="background: var(--bg-page); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--primary); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 0.4rem;">
+            <i class="bi bi-shield-check"></i> Identity Verification Document (Required)
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <label for="applicant-id-type">Select ID Form Type *</label>
+              <select id="applicant-id-type" class="form-control" required>
+                <option value="">Choose an ID document...</option>
+                <option value="Driver's License">Driver's License</option>
+                <option value="National ID Card">National ID Card</option>
+                <option value="International Passport">International Passport</option>
+                <option value="State / Resident ID Card">State / Resident ID Card</option>
+                <option value="Work Authorization / SSN Card">Work Authorization / SSN Card</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <label for="applicant-id-number">ID Document Number *</label>
+              <input type="text" id="applicant-id-number" class="form-control" placeholder="e.g. DL-XXXX-1234" required>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="applicant-id-file">Upload Clear Scan / Photo of Selected ID (PDF, JPG, PNG) *</label>
+            <input type="file" id="applicant-id-file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+          </div>
         </div>
 
         <div class="form-group">

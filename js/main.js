@@ -521,7 +521,7 @@ function initJobDetailPage() {
   const modal = document.getElementById("apply-job-modal");
   const applyForm = document.getElementById("apply-job-form");
 
-  const currentUser = typeof SessionManager !== "undefined" ? SessionManager.getCurrentUser() : null;
+  const currentUser = typeof SessionManager !== "undefined" ? SessionManager.getCurrentUser("candidate") : null;
   if (openModalBtn && currentUser && JobStorage.hasApplied(job.id, currentUser.email)) {
     openModalBtn.innerHTML = "Application Submitted ✓";
     openModalBtn.disabled = true;
@@ -531,16 +531,16 @@ function initJobDetailPage() {
 
   if (openModalBtn && modal) {
     openModalBtn.addEventListener("click", () => {
-      if (typeof SessionManager !== "undefined" && !SessionManager.isLoggedIn()) {
-        showToast("Please sign in to submit your application.", "info");
+      if (typeof SessionManager !== "undefined" && !SessionManager.isLoggedIn("candidate")) {
+        showToast("Please sign in with your Candidate account to apply.", "info");
         setTimeout(() => {
           const currentUrl = encodeURIComponent(window.location.href);
           window.location.href = `login.html?redirect=${currentUrl}&reason=auth_required`;
-        }, 1000);
+        }, 900);
         return;
       }
 
-      const user = SessionManager.getCurrentUser();
+      const user = SessionManager.getCurrentUser("candidate");
       if (user) {
         if (JobStorage.hasApplied(job.id, user.email)) {
           showToast("You have already submitted an application for this position.", "info");
@@ -551,10 +551,14 @@ function initJobDetailPage() {
         const emailInput = document.getElementById("applicant-email");
         const phoneInput = document.getElementById("applicant-phone");
         const linkedinInput = document.getElementById("applicant-linkedin");
+        const idTypeSelect = document.getElementById("applicant-id-type");
+        const idNumberInput = document.getElementById("applicant-id-number");
         if (nameInput && !nameInput.value) nameInput.value = user.name;
         if (emailInput && !emailInput.value) emailInput.value = user.email;
         if (phoneInput && !phoneInput.value && profile.phone) phoneInput.value = profile.phone;
         if (linkedinInput && !linkedinInput.value && profile.linkedin) linkedinInput.value = profile.linkedin;
+        if (idTypeSelect && !idTypeSelect.value && profile.idType) idTypeSelect.value = profile.idType;
+        if (idNumberInput && !idNumberInput.value && profile.idNumber) idNumberInput.value = profile.idNumber;
       }
 
       ModalHandler.open("apply-job-modal");
@@ -569,10 +573,26 @@ function initJobDetailPage() {
       const applicantPhone = document.getElementById("applicant-phone").value.trim();
       const applicantLinkedin = document.getElementById("applicant-linkedin").value.trim();
       const applicantNotes = document.getElementById("applicant-notes").value.trim();
+
       const resumeInput = document.getElementById("applicant-resume");
       const resumeFile = resumeInput && resumeInput.files && resumeInput.files[0]
         ? resumeInput.files[0].name
         : "Executive_Resume.pdf";
+
+      const idTypeEl = document.getElementById("applicant-id-type");
+      const idNumberEl = document.getElementById("applicant-id-number");
+      const idFileEl = document.getElementById("applicant-id-file");
+
+      const idType = idTypeEl ? idTypeEl.value : "National ID Card";
+      const idNumber = idNumberEl ? idNumberEl.value.trim() : "";
+      const idFileName = idFileEl && idFileEl.files && idFileEl.files[0]
+        ? idFileEl.files[0].name
+        : "Verified_ID_Document.pdf";
+
+      if (!idType || !idNumber || !(idFileEl && idFileEl.files && idFileEl.files.length > 0)) {
+        showToast("Please select an ID document type, enter ID number, and attach your ID scan.", "error");
+        return;
+      }
 
       JobStorage.addApplication({
         jobId: job.id,
@@ -583,19 +603,24 @@ function initJobDetailPage() {
         phone: applicantPhone,
         linkedin: applicantLinkedin,
         resumeName: resumeFile,
+        idType: idType,
+        idNumber: idNumber,
+        idFileName: idFileName,
         notes: applicantNotes
       });
 
-      // Also save phone/linkedin/resume on candidate profile
       JobStorage.saveProfile(applicantEmail, {
         phone: applicantPhone,
         linkedin: applicantLinkedin,
         resumeName: resumeFile,
+        idType: idType,
+        idNumber: idNumber,
+        idFileName: idFileName,
         resumeDate: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
       });
 
       ModalHandler.close("apply-job-modal");
-      showToast(`Application successfully transmitted to ${job.company}!`);
+      showToast(`Application & ${idType} verification transmitted to ${job.company}!`);
       applyForm.reset();
 
       if (openModalBtn) {
@@ -623,7 +648,7 @@ function initPostJobPage() {
   if (!form || typeof JobStorage === "undefined") return;
 
   // Pre-fill employer account info if signed in
-  const user = typeof SessionManager !== "undefined" ? SessionManager.getCurrentUser() : null;
+  const user = typeof SessionManager !== "undefined" ? SessionManager.getCurrentUser("recruiter") : null;
   if (user) {
     const compInput = document.getElementById("company-name");
     const emailInput = document.getElementById("recruiter-email");
@@ -668,8 +693,8 @@ function initPostJobPage() {
 
     showToast(`Requisition "${title}" published live for ${company}!`);
     setTimeout(() => {
-      window.location.href = `job-detail.html?id=${createdJob.id}`;
-    }, 1100);
+      window.location.href = "dashboard.html";
+    }, 1000);
   });
 }
 
@@ -819,10 +844,8 @@ function initDashboardPage() {
   const appTableBody = document.getElementById("dashboard-applications-body");
   if (!appTableBody || typeof JobStorage === "undefined") return;
 
-  const user = typeof SessionManager !== "undefined" ? SessionManager.getCurrentUser() : null;
+  const user = typeof SessionManager !== "undefined" ? SessionManager.getCurrentUser("candidate") : null;
   if (!user) return;
-
-  const isEmployer = user.role === "employer";
 
   // Populate sidebar profile
   const nameEl = document.querySelector(".dashboard-user-name");
@@ -832,34 +855,9 @@ function initDashboardPage() {
 
   if (nameEl) nameEl.textContent = user.name;
   if (avatarEl) avatarEl.textContent = user.avatar;
-  if (roleEl) {
-    roleEl.textContent = isEmployer
-      ? `${user.company || 'Enterprise Partner'} • Recruiter`
-      : (profile.headline || user.title || "Executive Talent Member");
-  }
+  if (roleEl) roleEl.textContent = profile.headline || user.title || "Executive Talent Member";
 
-  // Employer Mode vs Candidate Mode UI adaptation
-  if (isEmployer) {
-    document.getElementById("dashboard-banner-title").textContent = `${user.company || "Employer"} Recruiting Console`;
-    document.getElementById("dashboard-banner-subtitle").textContent = "Manage your posted job requisitions, review incoming candidates, and schedule interviews.";
-
-    document.getElementById("tab-applications-heading").textContent = "Candidate Pipeline for Your Organization";
-    const cta = document.getElementById("tab-applications-cta");
-    if (cta) {
-      cta.textContent = "+ Post New Job";
-      cta.href = "post-job.html";
-    }
-
-    const menuApps = document.querySelector('.dash-menu-link[data-tab="tab-applications"]');
-    if (menuApps) menuApps.innerHTML = `<span>👥</span> Applicant Pipeline`;
-
-    const menuSaved = document.querySelector('.dash-menu-link[data-tab="tab-saved"]');
-    if (menuSaved) menuSaved.innerHTML = `<span>💼</span> Posted Requisitions`;
-
-    renderEmployerDashboard(user);
-  } else {
-    renderCandidateDashboard(user);
-  }
+  renderCandidateDashboard(user);
 
   // Tab switcher
   const navTabs = document.querySelectorAll(".dash-menu-link[data-tab]");
@@ -1045,6 +1043,10 @@ function renderDashboardApplications(user) {
       badge.className = `badge ${app.statusClass}`;
       document.getElementById("app-modal-date").textContent = app.appliedDate;
       document.getElementById("app-modal-resume").textContent = app.resumeName || "Executive_Resume.pdf";
+      const appIdEl = document.getElementById("app-modal-id");
+      if (appIdEl) {
+        appIdEl.textContent = app.idType ? `${app.idType} (${app.idFileName || 'Submitted'})` : "Pending Verification";
+      }
       document.getElementById("app-modal-notes").textContent = app.notes || "Direct executive application submission.";
       document.getElementById("app-modal-update").textContent = app.interviewDetails || "Application under committee review.";
 
@@ -1152,7 +1154,6 @@ function initAuthPage() {
 
   const urlParams = new URLSearchParams(window.location.search);
   const redirectTarget = urlParams.get("redirect");
-  const requestedRole = urlParams.get("role");
   const authReason = urlParams.get("reason");
   const resetSuccess = urlParams.get("reset");
 
@@ -1162,49 +1163,25 @@ function initAuthPage() {
     }, 300);
   }
 
+  const portalRole = authForm.dataset.portalRole || SessionManager.getRoleForPortal(SessionManager.getPortalContext());
+
   const authHeader = document.querySelector(".auth-header");
   if (authHeader && authReason && !document.getElementById("auth-guard-notice")) {
     const notice = document.createElement("div");
     notice.id = "auth-guard-notice";
     notice.style.cssText = "background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 8px; padding: 0.85rem 1rem; margin-top: 1rem; font-size: 0.875rem; text-align: left; display: flex; align-items: center; gap: 0.5rem;";
 
-    if (authReason === "admin_required" || requestedRole === "admin") {
-      notice.innerHTML = `<i class="bi bi-shield-lock-fill" style="font-size: 1.1rem; color: #2563eb;"></i> <span><strong>Administrator Credentials Required:</strong> Sign in with director credentials to enter the executive console.</span>`;
-    } else if (authReason === "employer_required") {
-      notice.innerHTML = `<i class="bi bi-briefcase-fill" style="font-size: 1.1rem; color: #2563eb;"></i> <span><strong>Recruiter Account Required:</strong> Sign in as an Employer or Recruiter to publish job requisitions.</span>`;
+    if (portalRole === "admin") {
+      notice.innerHTML = `<i class="bi bi-shield-lock-fill" style="font-size: 1.1rem; color: #2563eb;"></i> <span><strong>Administrator Authentication Required:</strong> Sign in with authorized administrator credentials.</span>`;
+    } else if (portalRole === "employer") {
+      notice.innerHTML = `<i class="bi bi-briefcase-fill" style="font-size: 1.1rem; color: #2563eb;"></i> <span><strong>Recruiter Authentication Required:</strong> Sign in with your verified employer account.</span>`;
     } else {
-      notice.innerHTML = `<i class="bi bi-lock-fill" style="font-size: 1.1rem; color: #2563eb;"></i> <span><strong>Sign In Required:</strong> Please authenticate to access your executive dashboard and applications.</span>`;
+      notice.innerHTML = `<i class="bi bi-lock-fill" style="font-size: 1.1rem; color: #2563eb;"></i> <span><strong>Sign In Required:</strong> Please authenticate to view your candidate dashboard or submit applications.</span>`;
     }
     authHeader.appendChild(notice);
   }
 
-  const roleButtons = document.querySelectorAll(".auth-role-btn");
-  const forgotLink = document.getElementById("forgot-password-link");
   const errorBox = document.getElementById("auth-login-error");
-  let activeRole = "candidate";
-
-  function updateRoleUI(role) {
-    activeRole = role;
-    roleButtons.forEach(b => b.classList.toggle("active", b.dataset.role === role));
-    const title = document.getElementById("auth-form-title");
-    if (title) {
-      if (role === "admin") title.textContent = "Executive Administrator Sign In";
-      else if (role === "employer") title.textContent = "Employer & Recruiter Sign In";
-      else title.textContent = "Candidate Account Login";
-    }
-    if (forgotLink) {
-      forgotLink.href = role === "admin" ? "../admin/forgot-password.html" : `forgot-password.html?role=${role}`;
-    }
-    if (errorBox) errorBox.style.display = "none";
-  }
-
-  if (requestedRole) {
-    updateRoleUI(requestedRole);
-  }
-
-  roleButtons.forEach(btn => {
-    btn.addEventListener("click", () => updateRoleUI(btn.dataset.role));
-  });
 
   authForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1213,7 +1190,7 @@ function initAuthPage() {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
 
-    const result = SessionManager.authenticate(email, password, activeRole);
+    const result = SessionManager.authenticate(email, password, portalRole);
     if (!result.success) {
       if (errorBox) {
         errorBox.textContent = result.message;
@@ -1229,12 +1206,10 @@ function initAuthPage() {
     setTimeout(() => {
       if (redirectTarget) {
         window.location.href = decodeURIComponent(redirectTarget);
-      } else if (result.user.role === "admin") {
-        window.location.href = "../admin/dashboard.html";
       } else {
         window.location.href = "dashboard.html";
       }
-    }, 700);
+    }, 650);
   });
 }
 
@@ -1242,30 +1217,9 @@ function initRegisterPage() {
   const regForm = document.getElementById("auth-register-form");
   if (!regForm || typeof SessionManager === "undefined") return;
 
-  const roleButtons = document.querySelectorAll(".auth-role-btn");
-  const companyGroup = document.getElementById("reg-company-group");
   const companyInput = document.getElementById("reg-company");
-  const titleEl = document.getElementById("reg-form-title");
   const errorBox = document.getElementById("auth-register-error");
-  let activeRole = "candidate";
-
-  roleButtons.forEach(btn => {
-    btn.addEventListener("click", () => {
-      roleButtons.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      activeRole = btn.dataset.role;
-
-      if (titleEl) {
-        titleEl.textContent = activeRole === "employer" ? "Create Employer / Recruiter Account" : "Create Candidate Account";
-      }
-      if (companyGroup && companyInput) {
-        const isEmp = activeRole === "employer";
-        companyGroup.style.display = isEmp ? "block" : "none";
-        companyInput.required = isEmp;
-      }
-      if (errorBox) errorBox.style.display = "none";
-    });
-  });
+  const portalRole = regForm.dataset.portalRole || SessionManager.getRoleForPortal(SessionManager.getPortalContext());
 
   regForm.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1290,7 +1244,7 @@ function initRegisterPage() {
       name,
       email,
       password,
-      role: activeRole,
+      role: portalRole,
       company,
       title
     });
@@ -1305,8 +1259,8 @@ function initRegisterPage() {
 
     showToast(`Account created! Welcome to RemotelyAligned, ${res.user.name}.`);
     setTimeout(() => {
-      window.location.href = res.user.role === "employer" ? "post-job.html" : "dashboard.html";
-    }, 850);
+      window.location.href = "dashboard.html";
+    }, 800);
   });
 }
 

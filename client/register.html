@@ -30,7 +30,6 @@
           <li><a href="companies.html" class="nav-link">Companies</a></li>
           <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
           <li><a href="contact.html" class="nav-link">Contact</a></li>
-          <li><a href="../admin/dashboard.html" class="nav-link" style="color: var(--accent-blue);">Admin</a></li>
         </ul>
 
         <div class="nav-actions">
@@ -51,17 +50,12 @@
       <div class="auth-header">
         <img src="../all-images/icon-images/icon.png" alt="RemotelyAligned Logo" style="width: 56px; height: 56px; object-fit: contain; margin: 0 auto 1rem; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.1));">
         <h2 id="reg-form-title">Create Candidate Account</h2>
-        <p>Join the global executive career &amp; talent network</p>
-      </div>
-
-      <div class="auth-role-tabs">
-        <button type="button" class="auth-role-btn active" data-role="candidate">Candidate</button>
-        <button type="button" class="auth-role-btn" data-role="employer">Employer / Recruiter</button>
+        <p>Join the RemotelyAligned career network and apply directly</p>
       </div>
 
       <div id="auth-register-error" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.25rem;"></div>
 
-      <form id="auth-register-form">
+      <form id="auth-register-form" data-portal-role="candidate">
         <div class="form-group">
           <label for="reg-name">Full Name *</label>
           <input type="text" id="reg-name" class="form-control" placeholder="e.g. Jordan Mercer" required autocomplete="name">

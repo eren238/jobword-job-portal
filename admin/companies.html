@@ -24,8 +24,8 @@
         <span>🛡️ <strong>SYSTEM ADMINISTRATOR MODE</strong></span>
       </div>
       <div class="top-bar-right">
-        <a href="../client/index.html">← Client Portal</a>
         <a href="dashboard.html">Admin Dashboard</a>
+        <a href="#" onclick="event.preventDefault(); SessionManager.logout();" style="color: #f87171;">Sign Out</a>
       </div>
     </div>
   </aside>
@@ -44,7 +44,6 @@
           <li><a href="manage-jobs.html" class="nav-link">Manage Jobs</a></li>
           <li><a href="applicants.html" class="nav-link">Applicants</a></li>
           <li><a href="companies.html" class="nav-link active">Hiring Partners</a></li>
-          <li><a href="../client/index.html" class="nav-link" style="color: var(--accent-blue);">Client Portal ↗</a></li>
         </ul>
 
         <button class="mobile-nav-toggle">☰</button>
