@@ -109,17 +109,17 @@
             <label class="checkbox-item">
               <span>
                 <input type="checkbox" class="category-filter-checkbox" value="engineering">
-                Software & Cloud
+                Software &amp; Cloud
               </span>
-              <span class="count-badge">2</span>
+              <span class="count-badge" data-cat-count="engineering">0</span>
             </label>
 
             <label class="checkbox-item">
               <span>
                 <input type="checkbox" class="category-filter-checkbox" value="data-ai">
-                AI & Data Science
+                AI &amp; Data Science
               </span>
-              <span class="count-badge">1</span>
+              <span class="count-badge" data-cat-count="data-ai">0</span>
             </label>
 
             <label class="checkbox-item">
@@ -127,31 +127,47 @@
                 <input type="checkbox" class="category-filter-checkbox" value="security">
                 Cybersecurity
               </span>
-              <span class="count-badge">1</span>
+              <span class="count-badge" data-cat-count="security">0</span>
             </label>
 
             <label class="checkbox-item">
               <span>
                 <input type="checkbox" class="category-filter-checkbox" value="finance">
-                Finance & Banking
+                Finance &amp; Banking
               </span>
-              <span class="count-badge">1</span>
+              <span class="count-badge" data-cat-count="finance">0</span>
             </label>
 
             <label class="checkbox-item">
               <span>
                 <input type="checkbox" class="category-filter-checkbox" value="executive">
-                Executive & Strategy
+                Executive &amp; Strategy
               </span>
-              <span class="count-badge">2</span>
+              <span class="count-badge" data-cat-count="executive">0</span>
             </label>
 
             <label class="checkbox-item">
               <span>
                 <input type="checkbox" class="category-filter-checkbox" value="product">
-                Product & Design
+                Product &amp; Design
               </span>
-              <span class="count-badge">1</span>
+              <span class="count-badge" data-cat-count="product">0</span>
+            </label>
+
+            <label class="checkbox-item">
+              <span>
+                <input type="checkbox" class="category-filter-checkbox" value="legal">
+                Legal &amp; Compliance
+              </span>
+              <span class="count-badge" data-cat-count="legal">0</span>
+            </label>
+
+            <label class="checkbox-item">
+              <span>
+                <input type="checkbox" class="category-filter-checkbox" value="operations">
+                Operations &amp; Logistics
+              </span>
+              <span class="count-badge" data-cat-count="operations">0</span>
             </label>
           </div>
         </div>
@@ -167,7 +183,7 @@
                 <input type="checkbox" class="type-filter-checkbox" value="full time">
                 Full Time Corporate
               </span>
-              <span class="count-badge">5</span>
+              <span class="count-badge" data-type-count="full time">0</span>
             </label>
 
             <label class="checkbox-item">
@@ -175,7 +191,7 @@
                 <input type="checkbox" class="type-filter-checkbox" value="remote">
                 Fully Remote
               </span>
-              <span class="count-badge">2</span>
+              <span class="count-badge" data-type-count="remote">0</span>
             </label>
 
             <label class="checkbox-item">
@@ -183,7 +199,7 @@
                 <input type="checkbox" class="type-filter-checkbox" value="contract">
                 Contract / Retainer
               </span>
-              <span class="count-badge">1</span>
+              <span class="count-badge" data-type-count="contract">0</span>
             </label>
           </div>
         </div>
@@ -234,11 +250,8 @@
           <!-- Populated dynamically by main.js -->
         </div>
 
-        <nav class="pagination-wrap" aria-label="Job listings pages">
-          <button class="page-btn active">1</button>
-          <button class="page-btn">2</button>
-          <button class="page-btn">3</button>
-          <button class="page-btn" aria-label="Next page">→</button>
+        <nav class="pagination-wrap" id="jobs-pagination" aria-label="Job listings pages">
+          <!-- Rendered dynamically by main.js -->
         </nav>
       </section>
 

@@ -71,8 +71,8 @@
         <span>/</span>
         <span>Executive Dashboard</span>
       </div>
-      <h1 class="inner-banner-title">Candidate Executive Dashboard</h1>
-      <p class="inner-banner-subtitle">
+      <h1 class="inner-banner-title" id="dashboard-banner-title">Candidate Executive Dashboard</h1>
+      <p class="inner-banner-subtitle" id="dashboard-banner-subtitle">
         Manage your active pipeline, review pending applications, and track opportunities.
       </p>
     </div>
@@ -124,24 +124,24 @@
             <div class="dash-stat-card">
               <div class="dash-stat-icon">📅</div>
               <div class="dash-stat-info">
-                <div class="num">1</div>
-                <div class="lbl">Interviews Scheduled</div>
+                <div class="num" id="dash-stat-interviews">0</div>
+                <div class="lbl" id="dash-lbl-2">Interviews Scheduled</div>
               </div>
             </div>
 
             <div class="dash-stat-card">
               <div class="dash-stat-icon">⭐</div>
               <div class="dash-stat-info">
-                <div class="num" id="dash-stat-saved">2</div>
-                <div class="lbl">Saved Positions</div>
+                <div class="num" id="dash-stat-saved">0</div>
+                <div class="lbl" id="dash-lbl-3">Saved Positions</div>
               </div>
             </div>
 
             <div class="dash-stat-card">
               <div class="dash-stat-icon">👁️</div>
               <div class="dash-stat-info">
-                <div class="num">48</div>
-                <div class="lbl">Recruiter Profile Views</div>
+                <div class="num" id="dash-stat-views">48</div>
+                <div class="lbl" id="dash-lbl-4">Recruiter Profile Views</div>
               </div>
             </div>
           </div>
@@ -149,14 +149,17 @@
           <!-- Profile Completion Card -->
           <div style="background-color: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; width: 100%;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
-              <strong>Executive Profile Strength: 85%</strong>
-              <span class="badge badge-fulltime">Tier-1 Qualified</span>
+              <strong id="profile-strength-text">Executive Profile Strength: 85%</strong>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span class="badge badge-fulltime" id="profile-tier-badge">Tier-1 Qualified</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="ModalHandler.open('edit-profile-modal');">Edit Profile</button>
+              </div>
             </div>
             <div style="height: 8px; background: var(--bg-card-subtle); border-radius: 4px; overflow: hidden; margin-bottom: 0.75rem;">
-              <div style="width: 85%; height: 100%; background: linear-gradient(90deg, var(--primary) 0%, var(--accent-blue) 100%);"></div>
+              <div id="profile-strength-bar" style="width: 85%; height: 100%; background: linear-gradient(90deg, var(--primary) 0%, var(--accent-blue) 100%); transition: width 0.3s ease;"></div>
             </div>
-            <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0; line-height: 1.5;">
-              Add your verified security clearance or public Git repository to reach 100% and unlock priority direct recruiter routing.
+            <p id="profile-strength-tip" style="font-size: 0.8125rem; color: var(--text-muted); margin: 0; line-height: 1.5;">
+              Add your verified security clearance or LinkedIn profile to reach 100% and unlock priority direct recruiter routing.
             </p>
           </div>
 
@@ -189,11 +192,14 @@
         <!-- Tab 2: Applications -->
         <div id="tab-applications" class="dashboard-tab-content" style="display: none;">
           <div class="dash-table-card">
-            <h3 style="font-size: 1.25rem; margin-bottom: 1.5rem;">All Submitted Applications</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
+              <h3 id="tab-applications-heading" style="font-size: 1.25rem; margin: 0;">All Submitted Applications</h3>
+              <a href="jobs.html" class="btn btn-primary btn-sm" id="tab-applications-cta">Browse Roles</a>
+            </div>
             <div class="table-responsive">
               <table class="data-table">
                 <thead>
-                  <tr>
+                  <tr id="tab-applications-thead">
                     <th>Role Title</th>
                     <th>Enterprise Partner</th>
                     <th>Date Applied</th>
@@ -201,28 +207,8 @@
                     <th>Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Senior Cloud Infrastructure Architect</strong></td>
-                    <td>Apex Global Technologies</td>
-                    <td>Nov 22, 2026</td>
-                    <td><span class="badge badge-fulltime">Under Review</span></td>
-                    <td><button class="btn btn-outline btn-sm" onclick="showToast('Inquiry forwarded to Apex HR.', 'info')">Inquire</button></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Principal Machine Learning Engineer</strong></td>
-                    <td>Cognitive Nexus Labs</td>
-                    <td>Nov 20, 2026</td>
-                    <td><span class="badge badge-remote">Interview Scheduled</span></td>
-                    <td><button class="btn btn-primary btn-sm" onclick="showToast('Interview confirmed for Friday 2:00 PM EST.', 'info')">View Details</button></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Lead Cybersecurity Risk Officer</strong></td>
-                    <td>Vanguard Trust Partners</td>
-                    <td>Nov 15, 2026</td>
-                    <td><span class="badge badge-contract">Application Viewed</span></td>
-                    <td><button class="btn btn-outline btn-sm" onclick="showToast('Status request sent to Vanguard.', 'info')">Inquire</button></td>
-                  </tr>
+                <tbody id="dashboard-all-applications-body">
+                  <!-- Populated dynamically by main.js -->
                 </tbody>
               </table>
             </div>
@@ -243,7 +229,7 @@
         <!-- Tab 4: Resume & Credentials -->
         <div id="tab-resume" class="dashboard-tab-content" style="display: none;">
           <div class="dash-table-card">
-            <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Executive Credentials & CV</h3>
+            <h3 style="font-size: 1.25rem; margin-bottom: 1rem;">Executive Credentials &amp; CV</h3>
             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.75rem;">
               Manage your verified executive profile documents.
             </p>
@@ -254,22 +240,15 @@
               <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 1.25rem;">
                 Supported formats: PDF, DOCX (Maximum file size: 10MB)
               </p>
-              <input type="file" id="cv-upload-input" style="display: none;" onchange="showToast('Executive Resume uploaded & verified.');">
-              <button class="btn btn-primary btn-sm" onclick="document.getElementById('cv-upload-input').click();">
+              <input type="file" id="cv-upload-input" accept=".pdf,.doc,.docx" style="display: none;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('cv-upload-input').click();">
                 Select File from Device
               </button>
             </div>
 
             <h4 style="font-size: 1.05rem; margin-bottom: 1rem;">Active Documents on File</h4>
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-page);">
-              <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0; max-width: 100%;">
-                <span style="font-size: 1.5rem; flex-shrink: 0;">📄</span>
-                <div style="min-width: 0; word-break: break-all;">
-                  <strong>Alexander_Vance_Executive_Resume.pdf</strong>
-                  <div style="font-size: 0.75rem; color: var(--text-muted);">Verified on Nov 18, 2026 • 240 KB</div>
-                </div>
-              </div>
-              <button class="btn btn-outline btn-sm" onclick="showToast('Resume downloaded.');">Download</button>
+            <div id="active-resume-card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-page);">
+              <!-- Populated dynamically by main.js -->
             </div>
           </div>
         </div>
@@ -277,6 +256,77 @@
       </section>
     </div>
   </main>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" id="edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="edit-profile-title">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('edit-profile-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-fulltime" style="margin-bottom: 0.5rem;">Profile Preferences</span>
+        <h2 class="modal-title" id="edit-profile-title">Update Executive Profile</h2>
+        <p style="color: var(--text-muted); font-size: 0.875rem;">Complete your dossier to strengthen visibility with hiring partners.</p>
+      </div>
+      <form id="edit-profile-form">
+        <div class="form-group">
+          <label for="prof-headline">Professional Headline *</label>
+          <input type="text" id="prof-headline" class="form-control" placeholder="e.g. Cloud Architect & SRE Lead" required>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prof-phone">Telephone</label>
+            <input type="tel" id="prof-phone" class="form-control" placeholder="+1 (555) 000-0000">
+          </div>
+          <div class="form-group">
+            <label for="prof-location">Location / Preference</label>
+            <input type="text" id="prof-location" class="form-control" placeholder="e.g. Chicago, IL (Remote)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="prof-linkedin">LinkedIn Profile URL</label>
+          <input type="url" id="prof-linkedin" class="form-control" placeholder="https://linkedin.com/in/username">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="prof-clearance">Security Clearance / Audit</label>
+            <input type="text" id="prof-clearance" class="form-control" placeholder="e.g. SOC2 / Public Trust">
+          </div>
+          <div class="form-group">
+            <label for="prof-github">GitHub / Portfolio URL</label>
+            <input type="url" id="prof-github" class="form-control" placeholder="https://github.com/username">
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-outline" onclick="ModalHandler.close('edit-profile-modal');">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Detail / Status Modal -->
+  <div class="modal-overlay" id="app-detail-modal" role="dialog" aria-modal="true" aria-labelledby="app-modal-title">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('app-detail-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-remote" id="app-modal-status-badge" style="margin-bottom: 0.5rem;">Status</span>
+        <h2 class="modal-title" id="app-modal-title">Role Title</h2>
+        <p id="app-modal-company" style="color: var(--primary); font-weight: 600; font-size: 0.95rem;"></p>
+      </div>
+      <div style="background: var(--bg-page); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.875rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.65rem;">
+        <div><strong>Submitted On:</strong> <span id="app-modal-date">-</span></div>
+        <div><strong>Attached Resume:</strong> <span id="app-modal-resume">-</span></div>
+        <div><strong>Applicant Notes:</strong><br><span id="app-modal-notes" style="color: var(--text-muted);">-</span></div>
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 0.65rem;">
+          <strong>Committee / Interview Update:</strong><br>
+          <span id="app-modal-update" style="color: var(--primary); font-weight: 500;">-</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <button type="button" class="btn btn-outline" id="app-modal-withdraw-btn" style="color: #dc2626; border-color: #fca5a5;">Withdraw Application</button>
+        <button type="button" class="btn btn-primary" onclick="ModalHandler.close('app-detail-modal');">Close</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Site Footer -->
   <footer class="site-footer">

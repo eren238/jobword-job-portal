@@ -120,7 +120,8 @@
           Submit your hiring parameters or individual advisory request.
         </p>
 
-        <form onsubmit="event.preventDefault(); showToast('Inquiry received. A senior advisor will contact you within 4 hours.'); this.reset();">
+        <form id="contact-inquiry-form">
+          <div id="contact-ticket-confirmation" style="display: none; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;"></div>
           <div class="form-grid-2">
             <div class="form-group">
               <label for="c-name">Full Name *</label>

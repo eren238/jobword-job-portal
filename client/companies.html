@@ -84,86 +84,52 @@
         <input type="text" id="company-search-input" class="form-control" placeholder="Search by organization name or industry...">
         <select class="form-control" id="company-industry-select">
           <option value="">All Sectors</option>
-          <option value="tech">Software & Cloud Tech</option>
-          <option value="finance">Banking & Private Equity</option>
-          <option value="ai">Artificial Intelligence & MLOps</option>
-          <option value="security">Defense & Cyber Operations</option>
+          <option value="tech">Software &amp; Cloud Tech</option>
+          <option value="finance">Banking &amp; Private Equity</option>
+          <option value="ai">Artificial Intelligence &amp; MLOps</option>
+          <option value="security">Defense &amp; Cyber Operations</option>
+          <option value="operations">Operations &amp; Logistics</option>
         </select>
-        <button class="btn btn-primary" onclick="showToast('Directory filtered.');">Filter Partners</button>
+        <button type="button" id="company-filter-btn" class="btn btn-primary">Filter Partners</button>
       </div>
     </div>
 
     <!-- Company Grid -->
-    <div class="companies-grid">
-      <div class="company-card" style="text-align: left; padding: 2rem;">
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-          <div class="company-avatar" style="margin: 0; background: #0f1c3f; color: #fff;">AG</div>
-          <div>
-            <h3 class="company-name" style="margin: 0;">Apex Global Technologies</h3>
-            <span style="font-size: 0.8125rem; color: var(--text-muted);">Enterprise Cloud & DevSecOps</span>
-          </div>
-        </div>
-        <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 1.25rem;">
-          Leading architecture partner for Fortune 50 cloud transformations, Kubernetes modernization, and zero trust.
-        </p>
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
-          <span style="font-size: 0.8125rem; color: var(--text-muted);">📍 New York, NY</span>
-          <a href="jobs.html?keyword=Apex" class="company-openings">14 Active Roles →</a>
-        </div>
-      </div>
-
-      <div class="company-card" style="text-align: left; padding: 2rem;">
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-          <div class="company-avatar" style="margin: 0; background: #1e3a8a; color: #fff;">VT</div>
-          <div>
-            <h3 class="company-name" style="margin: 0;">Vanguard Trust Partners</h3>
-            <span style="font-size: 0.8125rem; color: var(--text-muted);">Private Banking & Wealth</span>
-          </div>
-        </div>
-        <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 1.25rem;">
-          Managing over $45B in specialized private capital, sovereign advisory, and global risk management.
-        </p>
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
-          <span style="font-size: 0.8125rem; color: var(--text-muted);">📍 Washington, DC</span>
-          <a href="jobs.html?keyword=Vanguard" class="company-openings">8 Active Roles →</a>
-        </div>
-      </div>
-
-      <div class="company-card" style="text-align: left; padding: 2rem;">
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-          <div class="company-avatar" style="margin: 0; background: #172554; color: #fff;">CN</div>
-          <div>
-            <h3 class="company-name" style="margin: 0;">Cognitive Nexus Labs</h3>
-            <span style="font-size: 0.8125rem; color: var(--text-muted);">AI & Generative Foundation Models</span>
-          </div>
-        </div>
-        <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 1.25rem;">
-          Research and development collective deploying enterprise multimodal reasoning models and synthetic data tools.
-        </p>
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
-          <span style="font-size: 0.8125rem; color: var(--text-muted);">📍 San Francisco, CA</span>
-          <a href="jobs.html?keyword=Cognitive" class="company-openings">19 Active Roles →</a>
-        </div>
-      </div>
-
-      <div class="company-card" style="text-align: left; padding: 2rem;">
-        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem;">
-          <div class="company-avatar" style="margin: 0; background: #0a1128; color: #fff;">SM</div>
-          <div>
-            <h3 class="company-name" style="margin: 0;">Sterling & Mercer Holdings</h3>
-            <span style="font-size: 0.8125rem; color: var(--text-muted);">Corporate Strategy & M&A</span>
-          </div>
-        </div>
-        <p style="font-size: 0.875rem; color: var(--text-body); margin-bottom: 1.25rem;">
-          Institutional advisory firm steering complex cross-border mergers, corporate carve-outs, and venture integration.
-        </p>
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 1rem;">
-          <span style="font-size: 0.8125rem; color: var(--text-muted);">📍 Chicago, IL</span>
-          <a href="jobs.html?keyword=Sterling" class="company-openings">6 Active Roles →</a>
-        </div>
-      </div>
+    <div class="companies-grid" id="companies-directory-grid">
+      <!-- Populated dynamically by main.js from CompanyStorage -->
     </div>
   </main>
+
+  <!-- Company Profile Modal -->
+  <div class="modal-overlay" id="company-profile-modal" role="dialog" aria-modal="true" aria-labelledby="comp-modal-name">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('company-profile-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
+          <div class="company-avatar" id="comp-modal-avatar" style="margin: 0;">RA</div>
+          <div>
+            <h2 class="modal-title" id="comp-modal-name" style="margin-bottom: 0.15rem;">Company Name</h2>
+            <span id="comp-modal-sector" style="font-size: 0.85rem; color: var(--text-muted);">Sector</span>
+          </div>
+        </div>
+        <span class="badge badge-remote" id="comp-modal-tier">SOC2 Tier-1</span>
+      </div>
+
+      <p id="comp-modal-desc" style="color: var(--text-body); font-size: 0.925rem; line-height: 1.65; margin-bottom: 1.25rem;"></p>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: var(--bg-page); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.85rem; margin-bottom: 1.5rem;">
+        <div><strong>Headquarters:</strong><br><span id="comp-modal-location">-</span></div>
+        <div><strong>Company Size:</strong><br><span id="comp-modal-size">-</span></div>
+        <div><strong>Founded:</strong><br><span id="comp-modal-founded">-</span></div>
+        <div><strong>Active Openings:</strong><br><span id="comp-modal-openings">-</span></div>
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+        <button type="button" class="btn btn-outline" onclick="ModalHandler.close('company-profile-modal');">Close</button>
+        <a id="comp-modal-jobs-link" href="jobs.html" class="btn btn-primary">View All Open Roles →</a>
+      </div>
+    </div>
+  </div>
 
   <!-- Site Footer -->
   <footer class="site-footer">

@@ -98,7 +98,7 @@
       <div class="dash-stat-card">
         <div class="dash-stat-icon">🏢</div>
         <div class="dash-stat-info">
-          <div class="num">84</div>
+          <div class="num" id="admin-total-companies">9</div>
           <div class="lbl">Hiring Enterprises</div>
         </div>
       </div>
@@ -106,7 +106,7 @@
       <div class="dash-stat-card">
         <div class="dash-stat-icon">💰</div>
         <div class="dash-stat-info">
-          <div class="num">$185k</div>
+          <div class="num" id="admin-avg-salary">$185k</div>
           <div class="lbl">Avg Starting Comp</div>
         </div>
       </div>
@@ -167,7 +167,7 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Role & Discipline</th>
+              <th>Role &amp; Discipline</th>
               <th>Hiring Company</th>
               <th>Compensation Range</th>
               <th>Audit Status</th>
@@ -180,7 +180,118 @@
         </table>
       </div>
     </div>
+
+    <!-- Section 3: Recent Enterprise Inquiries -->
+    <div class="dash-table-card" style="margin-top: 2.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-size: 1.25rem; margin: 0;">Recent Enterprise Inquiries</h3>
+          <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 0;">Inbound requests submitted via the portal Contact page.</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Contact</th>
+              <th>Organization</th>
+              <th>Classification</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-inquiries-tbody">
+            <!-- Populated by admin-management.js -->
+          </tbody>
+        </table>
+      </div>
+    </div>
   </main>
+
+  <!-- Shared Admin Modals (Edit Job & Applicant Dossier) -->
+  <div class="modal-overlay" id="admin-edit-job-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('admin-edit-job-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-fulltime" style="margin-bottom: 0.5rem;">Requisition Audit</span>
+        <h2 class="modal-title">Edit Job Requisition</h2>
+      </div>
+      <form id="admin-edit-job-form">
+        <input type="hidden" id="edit-job-id">
+        <div class="form-group">
+          <label for="edit-job-title">Position Title *</label>
+          <input type="text" id="edit-job-title" class="form-control" required>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="edit-job-location">Location *</label>
+            <input type="text" id="edit-job-location" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-job-status">Audit Status *</label>
+            <select id="edit-job-status" class="form-control">
+              <option value="Active">Active Approved</option>
+              <option value="Paused">Paused</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="edit-job-salary-min">Min Compensation ($)</label>
+            <input type="number" id="edit-job-salary-min" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-job-salary-max">Max Compensation ($)</label>
+            <input type="number" id="edit-job-salary-max" class="form-control" required>
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-outline" onclick="ModalHandler.close('admin-edit-job-modal');">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Requisition Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="admin-applicant-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('admin-applicant-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-remote" id="adm-app-status-badge" style="margin-bottom: 0.5rem;">Status</span>
+        <h2 class="modal-title" id="adm-app-name">Candidate Name</h2>
+        <p id="adm-app-role" style="color: var(--primary); font-weight: 600; font-size: 0.95rem;"></p>
+      </div>
+      <div style="background: var(--bg-page); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.875rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><strong>Email:</strong> <span id="adm-app-email">-</span></div>
+        <div><strong>Telephone:</strong> <span id="adm-app-phone">-</span></div>
+        <div><strong>Attached CV:</strong> <span id="adm-app-resume">-</span></div>
+        <div><strong>Candidate Cover Note:</strong><br><span id="adm-app-notes" style="color: var(--text-muted);">-</span></div>
+      </div>
+      <form id="admin-applicant-status-form">
+        <input type="hidden" id="adm-app-id">
+        <div class="form-group">
+          <label for="adm-app-status-select">Update Pipeline Stage</label>
+          <select id="adm-app-status-select" class="form-control">
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Interview Scheduled">Interview Scheduled</option>
+            <option value="Offered">Offered</option>
+            <option value="Declined">Declined</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="adm-app-interview-note">Committee / Interview Message</label>
+          <textarea id="adm-app-interview-note" class="form-control" rows="2" placeholder="Provide interview time, feedback, or next steps..."></textarea>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="ModalHandler.close('admin-applicant-modal');">Close</button>
+          <button type="submit" class="btn btn-primary">Save Pipeline Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Site Footer -->
   <footer class="site-footer" style="padding-top: 2rem;">

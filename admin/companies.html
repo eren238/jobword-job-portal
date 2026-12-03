@@ -72,7 +72,7 @@
     <div class="dash-table-card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
         <h3 style="font-size: 1.25rem; margin: 0;">Verified Corporate Accounts</h3>
-        <button class="btn btn-primary btn-sm" onclick="showToast('Enterprise verification invite dispatched.');">+ Authorize Employer</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="ModalHandler.open('admin-add-company-modal');">+ Authorize Employer</button>
       </div>
 
       <div class="table-responsive">
@@ -86,40 +86,62 @@
               <th>Administrative Control</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td><strong>Apex Global Technologies</strong></td>
-              <td>New York, NY</td>
-              <td>14 Requisitions</td>
-              <td><span class="badge badge-remote">SOC2 Tier-1</span></td>
-              <td><button class="btn btn-outline btn-sm" onclick="showToast('Partner contract active.', 'info')">Manage Tier</button></td>
-            </tr>
-            <tr>
-              <td><strong>Vanguard Trust Partners</strong></td>
-              <td>Washington, DC</td>
-              <td>8 Requisitions</td>
-              <td><span class="badge badge-remote">SOC2 Tier-1</span></td>
-              <td><button class="btn btn-outline btn-sm" onclick="showToast('Partner contract active.', 'info')">Manage Tier</button></td>
-            </tr>
-            <tr>
-              <td><strong>Cognitive Nexus Labs</strong></td>
-              <td>San Francisco, CA</td>
-              <td>19 Requisitions</td>
-              <td><span class="badge badge-fulltime">Verified High Growth</span></td>
-              <td><button class="btn btn-outline btn-sm" onclick="showToast('Partner contract active.', 'info')">Manage Tier</button></td>
-            </tr>
-            <tr>
-              <td><strong>Sterling & Mercer Holdings</strong></td>
-              <td>Chicago, IL</td>
-              <td>6 Requisitions</td>
-              <td><span class="badge badge-remote">Institutional</span></td>
-              <td><button class="btn btn-outline btn-sm" onclick="showToast('Partner contract active.', 'info')">Manage Tier</button></td>
-            </tr>
+          <tbody id="admin-companies-tbody">
+            <!-- Populated dynamically by admin-management.js -->
           </tbody>
         </table>
       </div>
     </div>
   </main>
+
+  <div class="modal-overlay" id="admin-add-company-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('admin-add-company-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-remote" style="margin-bottom: 0.5rem;">Partner Onboarding</span>
+        <h2 class="modal-title">Authorize New Enterprise Partner</h2>
+      </div>
+      <form id="admin-add-company-form">
+        <div class="form-group">
+          <label for="new-comp-name">Organization Name *</label>
+          <input type="text" id="new-comp-name" class="form-control" placeholder="e.g. Horizon Quantitative Group" required>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="new-comp-sector">Primary Sector *</label>
+            <select id="new-comp-sector" class="form-control">
+              <option value="tech|Enterprise Cloud &amp; Tech">Software &amp; Cloud Tech</option>
+              <option value="finance|Banking &amp; Private Equity">Banking &amp; Private Equity</option>
+              <option value="ai|AI &amp; Machine Learning">AI &amp; MLOps</option>
+              <option value="security|Cyber &amp; Defense Operations">Cybersecurity</option>
+              <option value="operations|Global Logistics &amp; Operations">Operations &amp; Logistics</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="new-comp-tier">Vetting Tier *</label>
+            <select id="new-comp-tier" class="form-control">
+              <option value="SOC2 Tier-1">SOC2 Tier-1</option>
+              <option value="Verified Enterprise">Verified Enterprise</option>
+              <option value="Institutional">Institutional</option>
+              <option value="Verified High Growth">Verified High Growth</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="new-comp-location">Headquarters *</label>
+          <input type="text" id="new-comp-location" class="form-control" placeholder="e.g. Boston, MA" required>
+        </div>
+        <div class="form-group">
+          <label for="new-comp-desc">Organization Overview</label>
+          <textarea id="new-comp-desc" class="form-control" rows="3" placeholder="Brief description of enterprise hiring focus..."></textarea>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="ModalHandler.close('admin-add-company-modal');">Cancel</button>
+          <button type="submit" class="btn btn-primary">Authorize Organization</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="site-footer" style="padding-top: 2rem;">
     <div class="container">

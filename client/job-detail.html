@@ -97,8 +97,11 @@
         </div>
       </div>
 
-      <div class="job-detail-actions">
-        <button id="open-apply-modal-btn" class="btn btn-primary btn-lg" onclick="ModalHandler.open('apply-job-modal');">
+      <div class="job-detail-actions" style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <button id="job-detail-save-btn" type="button" class="btn btn-outline btn-lg" title="Save to Shortlist">
+          ☆ Save Role
+        </button>
+        <button id="open-apply-modal-btn" type="button" class="btn btn-primary btn-lg">
           Apply for Position →
         </button>
       </div>
@@ -153,7 +156,7 @@
               <div class="overview-icon">💼</div>
               <div class="overview-text">
                 <span class="lbl">Employment Classification</span>
-                <div class="val">Full-Time Direct Hire</div>
+                <div class="val" id="job-detail-classification">Full-Time Direct Hire</div>
               </div>
             </div>
 
@@ -161,7 +164,7 @@
               <div class="overview-icon">🎓</div>
               <div class="overview-text">
                 <span class="lbl">Experience Requirement</span>
-                <div class="val">Senior / Lead (6+ Years)</div>
+                <div class="val" id="job-detail-experience">Senior / Lead (6+ Years)</div>
               </div>
             </div>
 
@@ -169,7 +172,7 @@
               <div class="overview-icon">🛡️</div>
               <div class="overview-text">
                 <span class="lbl">Security Clearance</span>
-                <div class="val">Public Trust / SOC2 Vetted</div>
+                <div class="val" id="job-detail-clearance">Public Trust / SOC2 Vetted</div>
               </div>
             </div>
 
@@ -177,13 +180,13 @@
               <div class="overview-icon">🏢</div>
               <div class="overview-text">
                 <span class="lbl">Workplace Policy</span>
-                <div class="val">Hybrid (2 Days Onsite)</div>
+                <div class="val" id="job-detail-policy">Hybrid (2 Days Onsite)</div>
               </div>
             </div>
           </div>
 
           <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
-            <button class="btn btn-outline" style="width: 100%;" onclick="showToast('Job opportunity link copied to clipboard.');">
+            <button id="job-share-btn" type="button" class="btn btn-outline" style="width: 100%;">
               🔗 Share Opportunity
             </button>
           </div>
@@ -193,16 +196,16 @@
           <h3 style="font-size: 1.15rem; margin-bottom: 1rem;">
             About the Employer
           </h3>
-          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+          <p id="job-employer-about" style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
             Global enterprise consulting and mission-critical cloud engineering firm servicing Fortune 100 clients.
           </p>
           <div style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; color: var(--dark-800);">
-            <div><strong>Industry:</strong> Enterprise Cloud & IT Services</div>
-            <div><strong>Company Size:</strong> 2,500 - 5,000 Employees</div>
-            <div><strong>Founded:</strong> 2008</div>
+            <div><strong>Industry:</strong> <span id="job-employer-industry">Enterprise Cloud &amp; IT Services</span></div>
+            <div><strong>Company Size:</strong> <span id="job-employer-size">2,500 - 5,000 Employees</span></div>
+            <div><strong>Founded:</strong> <span id="job-employer-founded">2008</span></div>
           </div>
           <div style="margin-top: 1.25rem;">
-            <a href="companies.html" class="btn btn-outline btn-sm" style="width: 100%;">View Company Profile</a>
+            <a id="job-employer-link" href="companies.html" class="btn btn-outline btn-sm" style="width: 100%;">View Company Openings</a>
           </div>
         </div>
       </aside>

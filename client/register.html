@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account | RemotelyAligned</title>
+  <link href="../all-images/icon-images/icon.png" rel="shortcut icon" type="image/png">
+  <link href="../styles/icons-1.11.3/font/bootstrap-icons.css" rel="stylesheet" type="text/css">
+  <link href="../styles/contants.css" rel="stylesheet" type="text/css">
+  <link href="../styles/main.css" rel="stylesheet" type="text/css">
+  <script src="../js/session-manager.js"></script>
+  <script src="../js/modal-handler.js"></script>
+  <script src="../js/jobs-data.js"></script>
+  <script src="../js/main.js"></script>
+</head>
+<body>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header">
+    <div class="container">
+      <nav class="navbar" aria-label="Main Navigation">
+        <a href="index.html" class="brand-logo" aria-label="RemotelyAligned Home">
+          <img src="../all-images/icon-images/icon.png" alt="RemotelyAligned Logo" class="brand-icon-img">
+          <span>Remotely<span class="accent">Aligned</span></span>
+        </a>
+
+        <ul class="nav-menu">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="jobs.html" class="nav-link">Find Jobs</a></li>
+          <li><a href="companies.html" class="nav-link">Companies</a></li>
+          <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+          <li><a href="contact.html" class="nav-link">Contact</a></li>
+          <li><a href="../admin/dashboard.html" class="nav-link" style="color: var(--accent-blue);">Admin</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
+          <a href="register.html" class="btn btn-primary btn-sm active">Get Started</a>
+        </div>
+
+        <button class="mobile-nav-toggle" aria-label="Toggle navigation menu">
+          ☰
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Auth Main Wrapper -->
+  <main class="auth-wrapper">
+    <div class="auth-card" style="max-width: 500px;">
+      <div class="auth-header">
+        <img src="../all-images/icon-images/icon.png" alt="RemotelyAligned Logo" style="width: 56px; height: 56px; object-fit: contain; margin: 0 auto 1rem; display: block; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.1));">
+        <h2 id="reg-form-title">Create Candidate Account</h2>
+        <p>Join the global executive career &amp; talent network</p>
+      </div>
+
+      <div class="auth-role-tabs">
+        <button type="button" class="auth-role-btn active" data-role="candidate">Candidate</button>
+        <button type="button" class="auth-role-btn" data-role="employer">Employer / Recruiter</button>
+      </div>
+
+      <div id="auth-register-error" style="display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1.25rem;"></div>
+
+      <form id="auth-register-form">
+        <div class="form-group">
+          <label for="reg-name">Full Name *</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="e.g. Jordan Mercer" required autocomplete="name">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-email">Corporate Email Address *</label>
+          <input type="email" id="reg-email" class="form-control" placeholder="name@company.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group" id="reg-company-group" style="display: none;">
+          <label for="reg-company">Organization / Hiring Company *</label>
+          <input type="text" id="reg-company" class="form-control" placeholder="e.g. Apex Global Technologies">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-title" id="reg-title-label">Current Role / Headline</label>
+          <input type="text" id="reg-title" class="form-control" placeholder="e.g. Senior Solutions Architect">
+        </div>
+
+        <div class="form-group">
+          <label for="reg-password">Password *</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="reg-password" class="form-control" placeholder="Minimum 8 characters" required autocomplete="new-password" style="padding-right: 42px;">
+            <button type="button" class="password-toggle-trigger" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 1.1rem; padding: 4px; display: flex; align-items: center; justify-content: center;" aria-label="Toggle password visibility">
+              <i class="bi bi-eye-slash"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="reg-confirm-password">Confirm Password *</label>
+          <div style="position: relative; display: flex; align-items: center;">
+            <input type="password" id="reg-confirm-password" class="form-control" placeholder="Re-enter your password" required autocomplete="new-password" style="padding-right: 42px;">
+            <button type="button" class="password-toggle-trigger" style="position: absolute; right: 10px; background: none; border: none; cursor: pointer; color: #94a3b8; font-size: 1.1rem; padding: 4px; display: flex; align-items: center; justify-content: center;" aria-label="Toggle password visibility">
+              <i class="bi bi-eye-slash"></i>
+            </button>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.25rem; font-size: 0.825rem; color: var(--text-muted);">
+          <input type="checkbox" id="reg-terms" required style="accent-color: var(--primary);">
+          <label for="reg-terms" style="cursor: pointer;">I agree to the <a href="contact.html" style="color: var(--accent-blue); font-weight: 600;">Terms of Service</a> &amp; Privacy Policy.</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" id="reg-submit-btn" style="width: 100%;">
+          Create Account &amp; Enter Portal →
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.15rem; border-top: 1px solid var(--border-subtle); font-size: 0.875rem; color: var(--text-muted);">
+        Already registered on RemotelyAligned?
+        <a href="login.html" style="font-weight: 700; color: var(--accent-blue);">Sign In →</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer" style="padding-top: 2rem;">
+    <div class="container">
+      <div class="footer-bottom" style="padding-top: 0; border: none;">
+        <div>© 2026 RemotelyAligned Inc. All rights reserved. Enterprise Navy Edition.</div>
+        <div style="display: flex; gap: 1.5rem;">
+          <a href="contact.html">Privacy</a>
+          <a href="contact.html">Terms</a>
+          <a href="contact.html">Security</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

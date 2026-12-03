@@ -72,7 +72,10 @@
     <div class="dash-table-card">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
         <h3 style="font-size: 1.25rem; margin: 0;">Verified Candidate Submissions</h3>
-        <span class="badge badge-remote">Live Recruiter Feed</span>
+        <div style="display: flex; gap: 0.75rem; align-items: center;">
+          <input type="text" id="admin-applicants-search" class="form-control" placeholder="Search candidate or employer..." style="width: 240px; padding: 0.45rem 0.75rem;">
+          <span class="badge badge-remote">Live Recruiter Feed</span>
+        </div>
       </div>
 
       <div class="table-responsive">
@@ -93,6 +96,44 @@
       </div>
     </div>
   </main>
+
+  <div class="modal-overlay" id="admin-applicant-modal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close-btn" onclick="ModalHandler.close('admin-applicant-modal');" aria-label="Close modal">✕</button>
+      <div class="modal-header">
+        <span class="badge badge-remote" id="adm-app-status-badge" style="margin-bottom: 0.5rem;">Status</span>
+        <h2 class="modal-title" id="adm-app-name">Candidate Name</h2>
+        <p id="adm-app-role" style="color: var(--primary); font-weight: 600; font-size: 0.95rem;"></p>
+      </div>
+      <div style="background: var(--bg-page); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.875rem; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.5rem;">
+        <div><strong>Email:</strong> <span id="adm-app-email">-</span></div>
+        <div><strong>Telephone:</strong> <span id="adm-app-phone">-</span></div>
+        <div><strong>Attached CV:</strong> <span id="adm-app-resume">-</span></div>
+        <div><strong>Candidate Cover Note:</strong><br><span id="adm-app-notes" style="color: var(--text-muted);">-</span></div>
+      </div>
+      <form id="admin-applicant-status-form">
+        <input type="hidden" id="adm-app-id">
+        <div class="form-group">
+          <label for="adm-app-status-select">Update Pipeline Stage</label>
+          <select id="adm-app-status-select" class="form-control">
+            <option value="Submitted">Submitted</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Interview Scheduled">Interview Scheduled</option>
+            <option value="Offered">Offered</option>
+            <option value="Declined">Declined</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="adm-app-interview-note">Committee / Interview Message</label>
+          <textarea id="adm-app-interview-note" class="form-control" rows="2" placeholder="Provide interview time, feedback, or next steps..."></textarea>
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: flex-end;">
+          <button type="button" class="btn btn-outline" onclick="ModalHandler.close('admin-applicant-modal');">Close</button>
+          <button type="submit" class="btn btn-primary">Save Pipeline Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="site-footer" style="padding-top: 2rem;">
     <div class="container">
