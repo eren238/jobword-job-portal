@@ -550,13 +550,11 @@ function initJobDetailPage() {
         const nameInput = document.getElementById("applicant-name");
         const emailInput = document.getElementById("applicant-email");
         const phoneInput = document.getElementById("applicant-phone");
-        const linkedinInput = document.getElementById("applicant-linkedin");
         const idTypeSelect = document.getElementById("applicant-id-type");
         const idNumberInput = document.getElementById("applicant-id-number");
         if (nameInput && !nameInput.value) nameInput.value = user.name;
         if (emailInput && !emailInput.value) emailInput.value = user.email;
         if (phoneInput && !phoneInput.value && profile.phone) phoneInput.value = profile.phone;
-        if (linkedinInput && !linkedinInput.value && profile.linkedin) linkedinInput.value = profile.linkedin;
         if (idTypeSelect && !idTypeSelect.value && profile.idType) idTypeSelect.value = profile.idType;
         if (idNumberInput && !idNumberInput.value && profile.idNumber) idNumberInput.value = profile.idNumber;
       }
@@ -571,7 +569,6 @@ function initJobDetailPage() {
       const applicantName = document.getElementById("applicant-name").value.trim();
       const applicantEmail = document.getElementById("applicant-email").value.trim();
       const applicantPhone = document.getElementById("applicant-phone").value.trim();
-      const applicantLinkedin = document.getElementById("applicant-linkedin").value.trim();
       const applicantNotes = document.getElementById("applicant-notes").value.trim();
 
       const resumeInput = document.getElementById("applicant-resume");
@@ -601,7 +598,6 @@ function initJobDetailPage() {
         candidateName: applicantName,
         candidateEmail: applicantEmail,
         phone: applicantPhone,
-        linkedin: applicantLinkedin,
         resumeName: resumeFile,
         idType: idType,
         idNumber: idNumber,
@@ -611,7 +607,6 @@ function initJobDetailPage() {
 
       JobStorage.saveProfile(applicantEmail, {
         phone: applicantPhone,
-        linkedin: applicantLinkedin,
         resumeName: resumeFile,
         idType: idType,
         idNumber: idNumber,
