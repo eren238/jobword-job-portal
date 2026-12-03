@@ -69,7 +69,7 @@ function forgotPasswordHandle() {
   const emailAddress = emailInput ? emailInput.value.trim() : "";
 
   if (!emailAddress) {
-    alertModal(false, "EMAIL ADDRESS IS REQUIRED. Please enter your registered corporate email to continue.");
+    alertModal(false, "EMAIL ADDRESS IS REQUIRED. Please enter your registered email address to continue.");
     return;
   }
 
